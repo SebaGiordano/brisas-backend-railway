@@ -256,6 +256,7 @@
         #card-aires-acondicionados .aire-huesped-txt {
             display: block;
             margin-left: 1.1rem;
+            padding-left: .9rem;
         }
         #card-aires-acondicionados .aire-huesped-link {
             color: #0d6efd !important;
@@ -271,6 +272,9 @@
             text-decoration: none !important;
             pointer-events: none;
             cursor: default;
+        }
+        #card-aires-acondicionados .aire-huesped-txt {
+            margin-left: .35rem;
         }
     }
     @@media (min-width: 392px) {
@@ -769,7 +773,7 @@
                                     @if (item.TieneReserva)
                                     {
                                         <span class="text-muted aire-huesped-txt">
-                                            — <a asp-controller="Reservas" asp-action="Details" asp-route-id="@item.ReservaId"
+                                            <i class="bi bi-arrow-return-right me-1"></i><a asp-controller="Reservas" asp-action="Details" asp-route-id="@item.ReservaId"
                                                  class="aire-huesped-link">@item.NombreHuesped</a>
                                         </span>
                                     }
@@ -805,12 +809,12 @@
                                     @if (item.TieneReserva)
                                     {
                                         <span class="text-muted aire-huesped-txt">
-                                            — <a asp-controller="Reservas" asp-action="Details" asp-route-id="@item.ReservaId"
+                                            <i class="bi bi-arrow-return-right me-1"></i><a asp-controller="Reservas" asp-action="Details" asp-route-id="@item.ReservaId"
                                                  class="aire-huesped-link">@item.NombreHuesped</a>
                                         </span>
                                     }
                                     else
-                                    { <span class="text-muted fst-italic aire-huesped-txt"> — (vacía)</span> }
+                                    { <span class="text-muted fst-italic aire-huesped-txt"><i class="bi bi-arrow-return-right me-1 fst-normal"></i>Vacía</span> }
                                 </span>
                                 @if (item.TieneReserva)
                                 {
