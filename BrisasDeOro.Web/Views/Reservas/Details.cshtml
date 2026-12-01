@@ -293,23 +293,23 @@
     <div class="card mb-3">
         <div class="card-header fw-semibold bg-light">
             <i class="bi bi-link-45deg me-2"></i>Reservas vinculadas
+            @if (!string.IsNullOrWhiteSpace(Model.GrupoVinculado?.Etiqueta))
+            { <span class="text-muted fw-normal"> · @Model.GrupoVinculado.Etiqueta</span> }
         </div>
         <div class="card-body py-2">
             @foreach (var r in vinculadas!)
             {
                 var tipoTxt = r.esGrupal ? $"Grupo ({r.cantUnidades} unidades)" : (string)r.nombreAlojamiento;
                 decimal saldo = r.saldoPendiente;
-                <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
-                    <span>
-                        <strong>@r.nombreHuesped</strong>
-                        <span class="text-muted"> — @tipoTxt</span>
-                    </span>
-                    <span class="d-flex align-items-center gap-3">
-                        <span class="fw-bold @(saldo > .01m ? "text-danger" : "text-success")">
-                            @(Formato.Numero(saldo))
-                        </span>
-                        <a asp-action="Details" asp-route-id="@r.id" class="btn btn-outline-secondary btn-sm">Ver</a>
-                    </span>
+                <div class="d-flex justify-content-between align-items-center py-2 border-bottom gap-2">
+                    <div class="min-w-0">
+                        <div class="fw-bold" style="overflow-wrap:anywhere;">@r.nombreHuesped</div>
+                        <div class="text-muted small vinc-aloj"><i class="bi bi-arrow-return-right me-1"></i>@tipoTxt</div>
+                    </div>
+                    <div class="d-flex align-items-center gap-2 flex-shrink-0">
+                        <span class="fw-bold @(saldo > .01m ? "text-danger" : "text-success")">$@(Formato.Numero(saldo))</span>
+                        <a asp-action="Details" asp-route-id="@r.id" class="btn btn-outline-secondary btn-sm btn-ver-vinc">Ver</a>
+                    </div>
                 </div>
             }
         </div>
@@ -338,7 +338,7 @@
                     <div class="row g-2 mb-1" id="datos-titular-grupal">
                         <div class="col-12 col-md-2">
                             <div class="detalle-label">Nombre del titular</div>
-                            <div class="detalle-valor fw-semibold">@Model.NombreHuesped</div>
+                            <div class="detalle-valor fw-bold">@Model.NombreHuesped</div>
                         </div>
                         <div class="col-12 col-md-2">
                             <div class="detalle-label">Teléfono</div>
@@ -391,8 +391,9 @@
                             <div class="detalle-label">¿Incluye desayuno?</div>
                             <div class="detalle-valor">
                                 @if (Model.IncluyeDesayuno)
-                                { <span class="text-success fw-semibold"><i class="bi bi-check-circle-fill me-1"></i>Sí</span> }
-                                else { <span class="text-muted">No</span> }
+                                { <span class="text-success fw-bold"><i class="bi bi-check-circle-fill me-1"></i>Sí</span> }
+                                else
+                                { <span class="fw-bold" style="color:#b02a37;"><i class="bi bi-x-circle-fill me-1"></i>No</span> }
                             </div>
                         </div>
                     </div>
@@ -595,7 +596,7 @@ else
                             </div>
                             <div class="mb-3 ir-full">
                                 <div class="detalle-label">Nombre del titular</div>
-                                <div class="detalle-valor fw-semibold">@Model.NombreHuesped</div>
+                                <div class="detalle-valor fw-bold">@Model.NombreHuesped</div>
                             </div>
                             <div class="mb-3">
                                 <div class="detalle-label">Teléfono</div>
@@ -653,7 +654,7 @@ else
                             </div>
                             <div class="mb-3">
                                 <div class="detalle-label">Alojamiento</div>
-                                <div class="detalle-valor fw-semibold">@Model.Alojamiento.Nombre</div>
+                                <div class="detalle-valor fw-bold">@Model.Alojamiento.Nombre</div>
                             </div>
                             <div class="mb-3">
                                 <div class="detalle-label">Tipo</div>
@@ -665,14 +666,15 @@ else
                             </div>
                             <div class="mb-3">
                                 <div class="detalle-label">Huéspedes</div>
-                                <div class="detalle-valor">@Model.CantidadHuespedes personas</div>
+                                <div class="detalle-valor fw-bold">@Model.CantidadHuespedes personas</div>
                             </div>
                             <div class="mb-0 ir-full">
                                 <div class="detalle-label">¿Incluye desayuno?</div>
                                 <div class="detalle-valor">
                                     @if (Model.IncluyeDesayuno)
-                                    { <span class="text-success fw-semibold"><i class="bi bi-check-circle-fill me-1"></i>Sí</span> }
-                                    else { <span class="text-muted">No</span> }
+                                    { <span class="text-success fw-bold"><i class="bi bi-check-circle-fill me-1"></i>Sí</span> }
+                                    else
+                                    { <span class="fw-bold" style="color:#b02a37;"><i class="bi bi-x-circle-fill me-1"></i>No</span> }
                                 </div>
                             </div>
                         </div>

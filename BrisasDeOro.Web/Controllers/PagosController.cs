@@ -96,7 +96,7 @@ public class PagosController : Controller
         _context.Pagos.Add(pago);
         await _context.SaveChangesAsync();
 
-        TempData["Mensaje"]     = $"Pago de {Formato.Moneda(model.Monto)} registrado correctamente.";
+        TempData["Mensaje"]     = $"Pago de {Formato.Moneda(model.Monto)} registrado.";
         TempData["MensajeTipo"] = "success";
 
         var routeValues = new Dictionary<string, string?> { ["id"] = model.ReservaId.ToString() };
@@ -141,7 +141,7 @@ public class PagosController : Controller
         pago.Observaciones = string.IsNullOrWhiteSpace(observaciones) ? null : observaciones.Trim();
         await _context.SaveChangesAsync();
 
-        TempData["Mensaje"]     = "Pago actualizado correctamente.";
+        TempData["Mensaje"]     = "Pago actualizado.";
         TempData["MensajeTipo"] = "success";
         return RedirectToAction("Details", "Reservas", routeValues);
     }

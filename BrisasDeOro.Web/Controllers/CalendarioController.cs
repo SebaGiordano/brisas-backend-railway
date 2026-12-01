@@ -75,6 +75,7 @@ public class CalendarioController : Controller
                 esInvitacion      = r.EsInvitacion,
                 esGrupal          = r.EsGrupal,
                 grupoVinculadoId  = r.GrupoVinculadoId,
+                etiquetaGrupoVinculado = r.GrupoVinculado?.Etiqueta,
                 unidadesGrupales  = r.EsGrupal
                     ? r.UnidadesGrupales.Select(u => new
                       {

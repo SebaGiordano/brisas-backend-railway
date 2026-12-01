@@ -61,6 +61,8 @@
         .tabla-reservas-responsive th { white-space: nowrap; }
         /* Centrado vertical y horizontal dentro de botones y celda de acciones */
         .btn { display: inline-flex !important; align-items: center; justify-content: center; }
+        /* Respetar los botones ocultos en mobile (d-none / d-md-*) */
+        .btn.d-none { display: none !important; }
         /* Campos de filtro: 3 por fila en mobile (33.33% cada uno) */
         #filtros-reservas-row > div:not(.col-auto):not(.filtro-break) { flex: 0 0 33.33% !important; max-width: 33.33% !important; }
         /* Botones Filtrar + Limpiar: cada uno al 50% del ancho */

@@ -71,7 +71,7 @@
             <div id="modal-vinculadas" class="px-3 pb-2 d-none" style="font-size:.85rem;">
                 <hr class="my-2" />
                 <div class="text-muted small fw-semibold mb-1">
-                    <i class="bi bi-link-45deg me-1"></i>Reservas vinculadas
+                    <i class="bi bi-link-45deg me-1"></i>Reservas vinculadas<span id="modal-vinculadas-etiqueta" class="fw-normal"></span>
                 </div>
                 <div id="modal-vinculadas-lista"></div>
             </div>
@@ -501,6 +501,9 @@
             ? RESERVAS.filter(r => r.grupoVinculadoId === res.grupoVinculadoId && r.id !== res.id)
             : [];
 
+        document.getElementById('modal-vinculadas-etiqueta').textContent =
+            res.etiquetaGrupoVinculado ? ` · ${res.etiquetaGrupoVinculado}` : '';
+
         if (vinculadas.length > 0) {
             vinculadasList.innerHTML = vinculadas.map(r => {
                 const tipoTxt = r.esGrupal ? `Grupo (${r.unidadesGrupales?.length ?? 0} unidades)` : r.nombreAlojamiento;
@@ -508,12 +511,15 @@
                     ? `<span class="text-danger fw-bold">${fmtPeso(r.saldoPendiente)}</span>`
                     : `<span class="text-success fw-bold">${fmtPeso(r.saldoPendiente)}</span>`;
                 return `
-                    <div class="d-flex justify-content-between align-items-center py-1">
-                        <span><strong>${r.nombreHuesped}</strong> <span class="text-muted">— ${tipoTxt}</span></span>
-                        <span class="d-flex align-items-center gap-2">
+                    <div class="d-flex justify-content-between align-items-center py-2 border-bottom gap-2">
+                        <div class="min-w-0">
+                            <div class="fw-bold" style="overflow-wrap:anywhere;">${r.nombreHuesped}</div>
+                            <div class="text-muted small vinc-aloj"><i class="bi bi-arrow-return-right me-1"></i>${tipoTxt}</div>
+                        </div>
+                        <div class="d-flex align-items-center gap-2 flex-shrink-0">
                             ${saldoTxt}
-                            <a href="${URLS.detalle}/${r.id}?from=calendario" class="btn btn-outline-secondary btn-sm py-0">Ver</a>
-                        </span>
+                            <a href="${URLS.detalle}/${r.id}?from=calendario" class="btn btn-outline-secondary btn-sm btn-ver-vinc">Ver</a>
+                        </div>
                     </div>`;
             }).join('');
             vinculadasBox.classList.remove('d-none');

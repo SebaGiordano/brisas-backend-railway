@@ -53,7 +53,8 @@
                         Nombre y apellido del titular <span class="text-danger">*</span>
                     </label>
                     <input asp-for="NombreHuesped" class="form-control" id="NombreHuesped"
-                           placeholder="Ej: Juan García" />
+                           placeholder="Ej: Juan García"
+                           autocapitalize="words" autocorrect="off" spellcheck="false" />
                     <span asp-validation-for="NombreHuesped" class="text-danger small"></span>
                 </div>
                 <div class="col-md-5 pt-md-4">
@@ -351,6 +352,7 @@
                         <option value="WhatsApp">WhatsApp</option>
                         <option value="Página web">Página web</option>
                         <option value="Alquiler Argentina">Alquiler Argentina</option>
+                        <option value="Welcome Argentina">Welcome Argentina</option>
                         <option value="Recomendación">Recomendación</option>
                         <option value="De paso">De paso</option>
                         <option value="" data-discreto selected="@(string.IsNullOrEmpty(Model.CanalOrigen) ? "selected" : null)">— Sin especificar —</option>

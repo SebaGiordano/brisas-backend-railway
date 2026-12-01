@@ -207,8 +207,8 @@
                 <span class="small text-muted">Monto sugerido:</span>
                 <span id="monto-sugerido" class="fs-5 fw-bold text-primary ms-2">$0</span>
             </div>
-            <button type="button" id="btn-usar-monto" class="btn btn-primary btn-sm">
-                <i class="bi bi-arrow-down-circle me-1"></i>Usar este monto
+            <button type="button" id="btn-usar-monto" class="btn btn-primary btn-sm text-nowrap">
+                <i class="bi bi-arrow-down-circle me-1"></i>Aplicar
             </button>
         </div>
     </div>
@@ -510,7 +510,7 @@
               <tr><td class="text-muted pe-3" style="white-space:nowrap">Concepto</td>
                   <td class="fw-semibold">${TIPO_LABEL[tipo.value] ?? tipo.value}</td></tr>
               <tr><td class="text-muted">Monto</td>
-                  <td class="fw-semibold">${montoFmt}</td></tr>
+                  <td class="fw-bold" style="font-size:1rem;">${montoFmt}</td></tr>
               <tr><td class="text-muted">Método</td>
                   <td>${METODO_LABEL[metodo.value] ?? metodo.value}</td></tr>
               <tr><td class="text-muted">Fecha</td>

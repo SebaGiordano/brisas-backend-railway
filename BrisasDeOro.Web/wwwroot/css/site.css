@@ -435,3 +435,8 @@ header .navbar .navbar-nav .nav-link {
 .sp-item:hover, .sp-item.active { background-color: #e9ecef; }
 .sp-item.disabled { color: #adb5bd; cursor: not-allowed; background: none; }
 .sp-item.sp-item-discreto { color: #8a9099; font-style: italic; font-size: .88rem; border-top: 1px solid #eef0f2; }
+
+/* ── Reservas vinculadas ── */
+.vinc-aloj { padding-left: .9rem; margin-top: .1rem; }
+.btn-ver-vinc { display: inline-flex !important; align-items: center; justify-content: center; line-height: 1; padding: .35rem .7rem; }
+.min-w-0 { min-width: 0; }
