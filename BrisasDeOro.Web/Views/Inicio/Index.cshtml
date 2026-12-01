@@ -26,6 +26,35 @@
         n.StartsWith("Apart ")      ? "Ap. "  + n.Substring("Apart ".Length) :
         n.StartsWith("Cabaña ")     ? "Cab. " + n.Substring("Cabaña ".Length) :
         n;
+
+    Microsoft.AspNetCore.Html.IHtmlContent RenderListaDesayuno(List<DesayunoItem> items)
+    {
+        string enc(string s) => System.Net.WebUtility.HtmlEncode(s);
+
+        if (!items.Any())
+            return new Microsoft.AspNetCore.Html.HtmlString(
+                "<p class=\"text-muted fst-italic p-3 mb-0\">Sin desayunos para este día.</p>");
+
+        var sb = new System.Text.StringBuilder();
+        sb.Append("<ul class=\"list-group list-group-flush lista-ver-items\">");
+        foreach (var it in items)
+        {
+            sb.Append("<li class=\"list-group-item d-flex justify-content-between align-items-center py-2 flex-wrap gap-1\">");
+            sb.Append("<span>");
+            sb.Append($"<span class=\"fw-semibold\">{enc(it.NombreHuesped)}</span>");
+            sb.Append($"<span class=\"ms-1 aloj-badge-checkin\">{enc(it.Unidad)}</span>");
+            sb.Append($"<span class=\"ms-2 text-muted small\">({it.Personas} {(it.Personas == 1 ? "persona" : "personas")})</span>");
+            if (it.Primero)
+                sb.Append("<span class=\"badge bg-success ms-1\">Primer desayuno</span>");
+            if (it.Ultimo)
+                sb.Append("<span class=\"badge bg-warning text-dark ms-1\">Último desayuno</span>");
+            sb.Append("</span>");
+            sb.Append($"<a href=\"/Reservas/Details/{it.ReservaId}\" class=\"btn btn-outline-secondary btn-sm py-0\">Ver</a>");
+            sb.Append("</li>");
+        }
+        sb.Append("</ul>");
+        return new Microsoft.AspNetCore.Html.HtmlString(sb.ToString());
+    }
 }
 
 <style>
@@ -206,6 +235,14 @@
     .card-stat-inicio:hover {
         box-shadow: 0 .3rem .9rem rgba(195, 155, 45, .28);
         transform: translateY(-2px);
+    }
+
+    /* ── Tarjetas de desayuno (HOY / MAÑANA): tappables solo cuando hay comensales ── */
+    .card-stat-desayuno-clickable {
+        cursor: pointer;
+    }
+    @@media (max-width: 991.98px) {
+        .card-stat-desayuno-clickable .display-6 { text-decoration: underline; text-decoration-style: dotted; }
     }
 
     @@media (max-width: 767.98px) {
@@ -407,7 +444,7 @@
                 </div>
             </div>
             <div class="col-12 col-lg-4 d-flex">
-                <div class="card text-center flex-grow-1 card-stat-inicio">
+                <div class="card text-center flex-grow-1 card-stat-inicio card-stat-desayuno" data-desayuno-dia="hoy" data-desayuno-count="@Model.ComensalesDesayunoHoy">
                     <div class="card-body py-3 d-flex flex-column justify-content-center">
                         <div class="display-6 fw-bold text-success">@Model.ComensalesDesayunoHoy</div>
                         <div class="text-muted small mt-1">
@@ -420,7 +457,7 @@
                 </div>
             </div>
             <div class="col-12 col-lg-4 d-flex">
-                <div class="card text-center flex-grow-1 card-stat-inicio">
+                <div class="card text-center flex-grow-1 card-stat-inicio card-stat-desayuno" data-desayuno-dia="manana" data-desayuno-count="@Model.ComensalesDesayunoManana">
                     <div class="card-body py-3 d-flex flex-column justify-content-center">
                         <div class="display-6 fw-bold text-info">@Model.ComensalesDesayunoManana</div>
                         <div class="text-muted small mt-1">
@@ -895,3 +932,67 @@
         </div>
     </div>
 </div>
+
+@* ── Modal: detalle de desayunos por unidad ── *@
+<div class="modal fade" id="modal-desayuno" tabindex="-1" aria-labelledby="modal-desayuno-titulo" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="modal-desayuno-titulo"><i class="bi bi-cup-hot me-1"></i>Desayuno</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <div class="modal-body">
+                <ul class="nav nav-pills mb-3" id="tabs-desayuno" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link active" id="tab-desayuno-hoy" data-bs-toggle="pill"
+                                data-bs-target="#pane-desayuno-hoy" type="button" role="tab"
+                                aria-controls="pane-desayuno-hoy" aria-selected="true">
+                            Hoy <span class="badge bg-light text-dark ms-1">@Model.ComensalesDesayunoHoy</span>
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="tab-desayuno-manana" data-bs-toggle="pill"
+                                data-bs-target="#pane-desayuno-manana" type="button" role="tab"
+                                aria-controls="pane-desayuno-manana" aria-selected="false">
+                            Mañana <span class="badge bg-light text-dark ms-1">@Model.ComensalesDesayunoManana</span>
+                        </button>
+                    </li>
+                </ul>
+                <div class="tab-content">
+                    <div class="tab-pane fade show active" id="pane-desayuno-hoy" role="tabpanel" aria-labelledby="tab-desayuno-hoy">
+                        <div class="small text-muted fst-italic mb-2">@FmtFechaDia(Model.Hoy)</div>
+                        @RenderListaDesayuno(Model.DesayunoHoy)
+                    </div>
+                    <div class="tab-pane fade" id="pane-desayuno-manana" role="tabpanel" aria-labelledby="tab-desayuno-manana">
+                        <div class="small text-muted fst-italic mb-2">@FmtFechaDia(Model.Manana)</div>
+                        @RenderListaDesayuno(Model.DesayunoManana)
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        (function () {
+            function abrirModalDesayuno(dia) {
+                var tabId = dia === 'manana' ? 'tab-desayuno-manana' : 'tab-desayuno-hoy';
+                var tabEl = document.getElementById(tabId);
+                if (tabEl) bootstrap.Tab.getOrCreateInstance(tabEl).show();
+                var modalEl = document.getElementById('modal-desayuno');
+                bootstrap.Modal.getOrCreateInstance(modalEl).show();
+            }
+
+            document.querySelectorAll('.card-stat-desayuno').forEach(function (el) {
+                var count = parseInt(el.dataset.desayunoCount, 10) || 0;
+                if (count > 0) {
+                    el.classList.add('card-stat-desayuno-clickable');
+                    el.addEventListener('click', function () {
+                        abrirModalDesayuno(el.dataset.desayunoDia);
+                    });
+                }
+            });
+        })();
+    </script>
+}

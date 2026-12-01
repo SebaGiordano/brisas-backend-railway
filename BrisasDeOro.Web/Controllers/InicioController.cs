@@ -128,6 +128,60 @@ public class InicioController : Controller
             .Where(r => FI(r) < manana && FS(r) >= manana && r.IncluyeDesayuno && r.EsInvitacion)
             .Sum(r => r.CantidadHuespedes);
 
+        // ── Detalle de desayunos por unidad ──────────────────────────────────
+        // Mismo orden que el Calendario: habitaciones, aparts, cabañas, casa.
+        int TierUnidad(Alojamiento a) =>
+            a.Tipo == TipoAlojamiento.Habitacion ? 0
+          : a.Tipo == TipoAlojamiento.Apart      ? 1
+          : a.Tipo == TipoAlojamiento.Cabaña     ? 2
+          : 3;
+
+        List<DesayunoItem> ConstruirDesayuno(DateOnly dia)
+        {
+            var items = new List<DesayunoItem>();
+
+            foreach (var r in reservas.Where(r => FI(r) < dia && FS(r) >= dia && r.IncluyeDesayuno))
+            {
+                var primero = dia == FI(r).AddDays(1);
+                var ultimo  = dia == FS(r);
+
+                if (r.EsGrupal && r.UnidadesGrupales.Count > 0)
+                {
+                    foreach (var u in r.UnidadesGrupales)
+                    {
+                        items.Add(new DesayunoItem
+                        {
+                            ReservaId     = r.Id,
+                            NombreHuesped = r.NombreHuesped,
+                            Unidad        = NombreAloj(u.Alojamiento),
+                            Personas      = u.CantidadHuespedes,
+                            Primero       = primero,
+                            Ultimo        = ultimo,
+                            Orden         = TierUnidad(u.Alojamiento)
+                        });
+                    }
+                }
+                else
+                {
+                    items.Add(new DesayunoItem
+                    {
+                        ReservaId     = r.Id,
+                        NombreHuesped = r.NombreHuesped,
+                        Unidad        = NombreAloj(r.Alojamiento),
+                        Personas      = r.CantidadHuespedes,
+                        Primero       = primero,
+                        Ultimo        = ultimo,
+                        Orden         = TierUnidad(r.Alojamiento)
+                    });
+                }
+            }
+
+            return items.OrderBy(i => i.Orden).ThenBy(i => i.Unidad).ToList();
+        }
+
+        var desayunoHoy    = ConstruirDesayuno(hoy);
+        var desayunoManana = ConstruirDesayuno(manana);
+
         // ── Unidades libres / ocupadas hoy ────────────────────────────────────
         // Si un Apart está ocupado, sus habitaciones componentes se marcan como ocupadas.
         // Reserva grupal: TODAS sus unidades (no solo la representativa) cuentan como
@@ -393,6 +447,8 @@ public class InicioController : Controller
             ComensalesDesayunoManana = comensales,
             ComensalesInvitacionHoy    = comensalesInvHoy,
             ComensalesInvitacionManana = comensalesInvManana,
+            DesayunoHoy              = desayunoHoy,
+            DesayunoManana           = desayunoManana,
             UnidadesLibresHoy        = unidadesLibres,
             UnidadesOcupadasHoy      = unidadesOcupadas,
             LimpiezaDelDia           = limpiezaItems,

@@ -14,6 +14,8 @@ public class InicioViewModel
     public int                      ComensalesDesayunoManana { get; init; }
     public int                      ComensalesInvitacionHoy    { get; init; }
     public int                      ComensalesInvitacionManana { get; init; }
+    public List<DesayunoItem>       DesayunoHoy            { get; init; } = new();
+    public List<DesayunoItem>       DesayunoManana         { get; init; } = new();
     public List<string>             UnidadesLibresHoy      { get; init; } = new();
     public List<string>             UnidadesOcupadasHoy    { get; init; } = new();
     public List<LimpiezaItem>       LimpiezaDelDia         { get; init; } = new();
@@ -76,6 +78,17 @@ public class PendienteCobroItem
     public DateOnly FechaSalida       { get; init; }
     public decimal  SaldoPendiente    { get; init; }
     public bool     EsHoy             { get; init; }
+}
+
+public class DesayunoItem
+{
+    public int     ReservaId     { get; init; }
+    public string  NombreHuesped { get; init; } = string.Empty;
+    public string  Unidad        { get; init; } = string.Empty;
+    public int     Personas      { get; init; }
+    public bool    Primero       { get; init; }
+    public bool    Ultimo        { get; init; }
+    public int     Orden         { get; init; }
 }
 
 public class AireAcondicionadoHoyItem
