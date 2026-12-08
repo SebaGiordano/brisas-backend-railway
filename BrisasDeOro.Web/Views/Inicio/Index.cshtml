@@ -93,15 +93,20 @@
        para que la sangría (8px del bloque + 16px = 24px) sea idéntica en todo ancho de
        pantalla a la de una reserva individual (ver .td-nombre-individual más abajo). */
     .grid-limpieza-grupo .ps-3 { padding-left: 16px !important; }
+    /* Habitaciones de un apart (debajo del nombre del apart, dentro de la columna Unidad) */
+    #tabla-limpieza .limp-sub { padding-left: .9rem; }
+    /* Habitación de apart dentro de un grupo: un nivel más de sangría que las unidades del grupo */
+    .grid-limpieza-grupo .limp-hab-apart-grupo { padding-left: 30px; }
     /* Unidad (columna 1, en todas las resoluciones): nowrap para que el ancho fijo de
        140px (ver <th style="width:140px">) sea siempre respetado. */
     #tabla-limpieza td:first-child,
     #tabla-limpieza th:first-child { white-space: nowrap; }
-    /* Unidad de reserva normal (no agrupada): misma sangría izquierda (fija en px, ver
-       comentario arriba) que las unidades indentadas dentro de un grupo (8px + 16px =
-       24px), para que ambos tipos de reserva arranquen en el mismo punto horizontal
-       en todo ancho de pantalla. */
-    #tabla-limpieza tbody > tr > td.td-nombre-individual { padding-left: 24px !important; }
+    /* Unidad de reserva normal (no agrupada): sin sangría, alineada con el encabezado
+       "Unidad" y con el título "Grupo (N unidades)" (ambos en 8px). La sangría queda
+       reservada para las unidades DENTRO de un grupo y para las habitaciones de un
+       Apart, que sí necesitan distinguirse visualmente del nivel superior. */
+    #tabla-limpieza tbody > tr > td.td-nombre-individual { padding-left: 8px !important; }
+    #tabla-limpieza thead th:first-child { padding-left: 8px !important; }
     /* Encabezado "Tareas" y tareas de reserva individual: "ps-3" (1rem, variable con el
        font-size raíz) reemplazado por un valor fijo en px para que el punto de arranque
        (140px de columna + 20px = 160px) coincida exactamente, en todo ancho de pantalla,
@@ -571,8 +576,8 @@
                                                 {
                                                     @if (u.EsSubtituloApart)
                                                     {
-                                                        <div style="grid-column:1/-1;" class="mt-1">
-                                                            <span class="small text-muted fst-italic">@u.NombreAlojamiento</span>
+                                                        <div style="grid-column:1/-1;" class="mt-1 ps-3">
+                                                            <span class="small text-muted fst-italic"><i class="bi bi-arrow-return-right me-1 fst-normal"></i>@u.NombreAlojamiento</span>
                                                             @foreach (var tarea in u.Tareas)
                                                             {
                                                                 <span class="badge bg-primary ms-1 mb-1 fw-bold" style="font-size:.78rem;">@FmtTarea(tarea)</span>
@@ -581,7 +586,7 @@
                                                     }
                                                     else if (u.EsHabDeApart)
                                                     {
-                                                        <div class="align-self-start ps-3">@u.NombreAlojamiento</div>
+                                                        <div class="align-self-start limp-hab-apart-grupo"><i class="bi bi-arrow-return-right me-1 text-muted"></i>@u.NombreAlojamiento</div>
                                                         <div>
                                                             @foreach (var tarea in u.Tareas)
                                                             {
@@ -592,10 +597,10 @@
                                                     else
                                                     {
                                                         <div class="align-self-start ps-3">
-                                                            @u.NombreAlojamiento
+                                                            <i class="bi bi-arrow-return-right me-1 text-muted"></i>@u.NombreAlojamiento
                                                             @foreach (var hab in u.HabitacionesApart)
                                                             {
-                                                                <div class="small text-muted">↳ @hab</div>
+                                                                <div class="small text-muted limp-sub"><i class="bi bi-arrow-return-right me-1"></i>@hab</div>
                                                             }
                                                         </div>
                                                         <div>
@@ -617,7 +622,7 @@
                                             @item.NombreAlojamiento
                                             @foreach (var hab in item.HabitacionesApart)
                                             {
-                                                <div class="small text-muted fw-normal">↳ @hab</div>
+                                                <div class="small text-muted fw-normal limp-sub"><i class="bi bi-arrow-return-right me-1"></i>@hab</div>
                                             }
                                         </td>
                                         <td class="ps-3 @(item.HabitacionesApart.Any() ? "align-top" : "")">
