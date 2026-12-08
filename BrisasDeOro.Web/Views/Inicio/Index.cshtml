@@ -41,22 +41,22 @@
         {
             var url = $"/Reservas/Details/{it.ReservaId}";
             sb.Append($"<li class=\"list-group-item desayuno-fila{(it.Primero ? " desayuno-primero" : "")}\" data-href=\"{url}\" role=\"link\" tabindex=\"0\">");
-            sb.Append("<div class=\"d-flex align-items-center gap-2\">");
+            sb.Append("<div class=\"d-flex align-items-center gap-3\">");
+            // Izquierda: unidad + chip, y titular debajo
             sb.Append("<div class=\"flex-grow-1 min-w-0\">");
-            sb.Append("<div class=\"d-flex justify-content-between align-items-baseline gap-2\">");
-            sb.Append($"<div class=\"fw-bold min-w-0\">{enc(it.Unidad)}");
+            sb.Append($"<div class=\"fw-bold\">{enc(it.Unidad)}");
             if (it.Primero)
                 sb.Append("<span class=\"chip-desayuno chip-primero\"><i class=\"bi bi-star-fill me-1\"></i>Primer desayuno</span>");
             else if (it.Ultimo)
                 sb.Append("<span class=\"chip-desayuno chip-ultimo\">Último desayuno</span>");
             sb.Append("</div>");
-            sb.Append($"<div class=\"fw-bold text-nowrap\">{it.Personas} {(it.Personas == 1 ? "persona" : "personas")}</div>");
-            sb.Append("</div>");
             sb.Append($"<div class=\"text-muted small desayuno-titular\"><i class=\"bi bi-arrow-return-right me-1\"></i>{enc(it.NombreHuesped)}</div>");
             sb.Append("</div>");
-            // Escritorio: botón Ver. Mobile: flechita (la fila entera es tocable)
-            sb.Append($"<a href=\"{url}\" class=\"btn btn-outline-secondary btn-sm desayuno-btn-ver\">Ver</a>");
-            sb.Append("<i class=\"bi bi-chevron-right text-muted desayuno-chevron\"></i>");
+            // Columna de personas, centrada verticalmente
+            sb.Append($"<div class=\"fw-bold text-nowrap flex-shrink-0\">{it.Personas} {(it.Personas == 1 ? "persona" : "personas")}</div>");
+            // Escritorio: botón Ver. Mobile: flechita
+            sb.Append($"<a href=\"{url}\" class=\"btn btn-outline-secondary btn-sm desayuno-btn-ver flex-shrink-0\">Ver</a>");
+            sb.Append("<i class=\"bi bi-chevron-right text-muted desayuno-chevron flex-shrink-0\"></i>");
             sb.Append("</div>");
             sb.Append("</li>");
         }
@@ -222,6 +222,9 @@
         background-color: rgba(0, 0, 0, .03);
     }
 
+    /* ── Check-ins / Check-outs: unidad debajo del nombre con flechita ─────── */
+    .inicio-unidad-debajo { padding-left: .9rem; margin-top: .2rem; }
+
     /* ── Hover gris claro en filas de Check-ins / Check-outs ───────────────── */
     .lista-ver-items .list-group-item {
         transition: background-color .15s ease;
@@ -325,11 +328,6 @@
             margin-left: .35rem;
         }
     }
-    @@media (min-width: 392px) {
-        #header-aires-acondicionados .d-aire-fecha-inline {
-            display: inline !important;
-        }
-    }
     /* Separación entre reservas en Limpieza del día: gris más marcado (antes #dee2e6, casi invisible).
        Cada fila del tbody es una reserva (individual o grupo completo), así que la línea
        marca dónde termina una reserva y empieza la siguiente. */
@@ -374,27 +372,30 @@
                         {
                             @if (item.EsGrupal)
                             {
-                                <li class="list-group-item d-flex align-items-start gap-2 py-2">
-                                    <span class="fw-semibold flex-shrink-0">@item.NombreHuesped</span>
-                                    <span class="d-flex flex-column gap-1 flex-fill ps-3">
-                                        @foreach (var u in item.NombresUnidadesGrupales)
-                                        {
-                                            <span class="aloj-badge-checkin" style="width:fit-content;">@u</span>
-                                        }
-                                    </span>
+                                <li class="list-group-item d-flex justify-content-between align-items-center gap-2 py-2">
+                                    <div class="min-w-0">
+                                        <div class="fw-semibold" style="overflow-wrap:anywhere;">@item.NombreHuesped</div>
+                                        <div class="inicio-unidad-debajo d-flex align-items-start">
+                                            <i class="bi bi-arrow-return-right me-1 text-muted"></i>
+                                            <span class="d-flex flex-wrap gap-1">
+                                                @foreach (var u in item.NombresUnidadesGrupales)
+                                                { <span class="aloj-badge-checkin">@u</span> }
+                                            </span>
+                                        </div>
+                                    </div>
                                     <a asp-controller="Reservas" asp-action="Details" asp-route-id="@item.ReservaId"
                                        class="btn btn-outline-secondary btn-sm py-0 flex-shrink-0">Ver</a>
                                 </li>
                             }
                             else
                             {
-                                <li class="list-group-item d-flex justify-content-between align-items-center py-2">
-                                    <span>
-                                        <span class="fw-semibold">@item.NombreHuesped</span>
-                                        <span class="ms-1 aloj-badge-checkin">@item.NombreAlojamiento</span>
-                                    </span>
+                                <li class="list-group-item d-flex justify-content-between align-items-center gap-2 py-2">
+                                    <div class="min-w-0">
+                                        <div class="fw-semibold" style="overflow-wrap:anywhere;">@item.NombreHuesped</div>
+                                        <div class="inicio-unidad-debajo"><i class="bi bi-arrow-return-right me-1 text-muted"></i><span class="aloj-badge-checkin">@item.NombreAlojamiento</span></div>
+                                    </div>
                                     <a asp-controller="Reservas" asp-action="Details" asp-route-id="@item.ReservaId"
-                                       class="btn btn-outline-secondary btn-sm py-0">Ver</a>
+                                       class="btn btn-outline-secondary btn-sm py-0 flex-shrink-0">Ver</a>
                                 </li>
                             }
                         }
@@ -423,27 +424,30 @@
                         {
                             @if (item.EsGrupal)
                             {
-                                <li class="list-group-item d-flex align-items-start gap-2 py-2">
-                                    <span class="fw-semibold flex-shrink-0">@item.NombreHuesped</span>
-                                    <span class="d-flex flex-column gap-1 flex-fill ps-3">
-                                        @foreach (var u in item.NombresUnidadesGrupales)
-                                        {
-                                            <span class="aloj-badge-checkout-hoy" style="width:fit-content;">@u</span>
-                                        }
-                                    </span>
+                                <li class="list-group-item d-flex justify-content-between align-items-center gap-2 py-2">
+                                    <div class="min-w-0">
+                                        <div class="fw-semibold" style="overflow-wrap:anywhere;">@item.NombreHuesped</div>
+                                        <div class="inicio-unidad-debajo d-flex align-items-start">
+                                            <i class="bi bi-arrow-return-right me-1 text-muted"></i>
+                                            <span class="d-flex flex-wrap gap-1">
+                                                @foreach (var u in item.NombresUnidadesGrupales)
+                                                { <span class="aloj-badge-checkout-hoy">@u</span> }
+                                            </span>
+                                        </div>
+                                    </div>
                                     <a asp-controller="Reservas" asp-action="Details" asp-route-id="@item.ReservaId"
                                        class="btn btn-outline-secondary btn-sm py-0 flex-shrink-0">Ver</a>
                                 </li>
                             }
                             else
                             {
-                                <li class="list-group-item d-flex justify-content-between align-items-center py-2">
-                                    <span>
-                                        <span class="fw-semibold">@item.NombreHuesped</span>
-                                        <span class="ms-1 aloj-badge-checkout-hoy">@item.NombreAlojamiento</span>
-                                    </span>
+                                <li class="list-group-item d-flex justify-content-between align-items-center gap-2 py-2">
+                                    <div class="min-w-0">
+                                        <div class="fw-semibold" style="overflow-wrap:anywhere;">@item.NombreHuesped</div>
+                                        <div class="inicio-unidad-debajo"><i class="bi bi-arrow-return-right me-1 text-muted"></i><span class="aloj-badge-checkout-hoy">@item.NombreAlojamiento</span></div>
+                                    </div>
                                     <a asp-controller="Reservas" asp-action="Details" asp-route-id="@item.ReservaId"
-                                       class="btn btn-outline-secondary btn-sm py-0">Ver</a>
+                                       class="btn btn-outline-secondary btn-sm py-0 flex-shrink-0">Ver</a>
                                 </li>
                             }
                         }
@@ -770,9 +774,11 @@
                     @foreach (var p in Model.PendientesCobro)
                     {
                         <tr>
-                            <td class="fw-semibold">
-                                @p.NombreHuesped
-                                <span class="d-lg-none ms-1 @(p.EsHoy ? "aloj-badge-pendiente" : "aloj-badge-checkout-hoy")">@AbrevAloj(p.NombreAlojamiento)</span>
+                            <td>
+                                <div class="fw-semibold" style="overflow-wrap:anywhere;">@p.NombreHuesped</div>
+                                <div class="d-lg-none inicio-unidad-debajo">
+                                    <i class="bi bi-arrow-return-right me-1 text-muted"></i><span class="@(p.EsHoy ? "aloj-badge-pendiente" : "aloj-badge-checkout-hoy")">@p.NombreAlojamiento</span>
+                                </div>
                             </td>
                             <td class="d-mobile-none">@p.NombreAlojamiento</td>
                             <td class="text-center d-mobile-none">
@@ -801,8 +807,8 @@
 @* ── Aires acondicionados — hoy ── *@
 <div class="card mb-4" id="card-aires-acondicionados">
     <div class="card-header fw-semibold bg-light" id="header-aires-acondicionados">
-        <i class="bi bi-snow2 me-1"></i>Aires acondicionados <strong class="text-uppercase">CABAÑAS</strong>
-        <span class="d-block d-aire-fecha-inline"> — @FmtFechaDia(Model.Hoy) <span class="text-muted fw-normal">(hoy)</span></span>
+        <i class="bi bi-snow2 me-1"></i><span class="d-none d-md-inline">Aires acondicionados</span><span class="d-md-none">Aires</span> <strong class="text-uppercase">CABAÑAS</strong>
+        — @FmtFechaDia(Model.Hoy) <span class="text-muted fw-normal">(hoy)</span>
     </div>
     <div class="card-body p-0">
         @{
@@ -915,27 +921,30 @@
                         {
                             @if (item.EsGrupal)
                             {
-                                <li class="list-group-item d-flex align-items-start gap-2 py-2">
-                                    <span class="fw-semibold flex-shrink-0">@item.NombreHuesped</span>
-                                    <span class="d-flex flex-column gap-1 flex-fill ps-3">
-                                        @foreach (var u in item.NombresUnidadesGrupales)
-                                        {
-                                            <span class="aloj-badge-checkin" style="width:fit-content;">@u</span>
-                                        }
-                                    </span>
+                                <li class="list-group-item d-flex justify-content-between align-items-center gap-2 py-2">
+                                    <div class="min-w-0">
+                                        <div class="fw-semibold" style="overflow-wrap:anywhere;">@item.NombreHuesped</div>
+                                        <div class="inicio-unidad-debajo d-flex align-items-start">
+                                            <i class="bi bi-arrow-return-right me-1 text-muted"></i>
+                                            <span class="d-flex flex-wrap gap-1">
+                                                @foreach (var u in item.NombresUnidadesGrupales)
+                                                { <span class="aloj-badge-checkin">@u</span> }
+                                            </span>
+                                        </div>
+                                    </div>
                                     <a asp-controller="Reservas" asp-action="Details" asp-route-id="@item.ReservaId"
                                        class="btn btn-outline-secondary btn-sm py-0 flex-shrink-0">Ver</a>
                                 </li>
                             }
                             else
                             {
-                                <li class="list-group-item d-flex justify-content-between align-items-center py-2">
-                                    <span>
-                                        <span class="fw-semibold">@item.NombreHuesped</span>
-                                        <span class="ms-1 aloj-badge-checkin">@item.NombreAlojamiento</span>
-                                    </span>
+                                <li class="list-group-item d-flex justify-content-between align-items-center gap-2 py-2">
+                                    <div class="min-w-0">
+                                        <div class="fw-semibold" style="overflow-wrap:anywhere;">@item.NombreHuesped</div>
+                                        <div class="inicio-unidad-debajo"><i class="bi bi-arrow-return-right me-1 text-muted"></i><span class="aloj-badge-checkin">@item.NombreAlojamiento</span></div>
+                                    </div>
                                     <a asp-controller="Reservas" asp-action="Details" asp-route-id="@item.ReservaId"
-                                       class="btn btn-outline-secondary btn-sm py-0">Ver</a>
+                                       class="btn btn-outline-secondary btn-sm py-0 flex-shrink-0">Ver</a>
                                 </li>
                             }
                         }
@@ -964,27 +973,30 @@
                         {
                             @if (item.EsGrupal)
                             {
-                                <li class="list-group-item d-flex align-items-start gap-2 py-2">
-                                    <span class="fw-semibold flex-shrink-0">@item.NombreHuesped</span>
-                                    <span class="d-flex flex-column gap-1 flex-fill ps-3">
-                                        @foreach (var u in item.NombresUnidadesGrupales)
-                                        {
-                                            <span class="aloj-badge-manana" style="width:fit-content;">@u</span>
-                                        }
-                                    </span>
+                                <li class="list-group-item d-flex justify-content-between align-items-center gap-2 py-2">
+                                    <div class="min-w-0">
+                                        <div class="fw-semibold" style="overflow-wrap:anywhere;">@item.NombreHuesped</div>
+                                        <div class="inicio-unidad-debajo d-flex align-items-start">
+                                            <i class="bi bi-arrow-return-right me-1 text-muted"></i>
+                                            <span class="d-flex flex-wrap gap-1">
+                                                @foreach (var u in item.NombresUnidadesGrupales)
+                                                { <span class="aloj-badge-manana">@u</span> }
+                                            </span>
+                                        </div>
+                                    </div>
                                     <a asp-controller="Reservas" asp-action="Details" asp-route-id="@item.ReservaId"
                                        class="btn btn-outline-secondary btn-sm py-0 flex-shrink-0">Ver</a>
                                 </li>
                             }
                             else
                             {
-                                <li class="list-group-item d-flex justify-content-between align-items-center py-2">
-                                    <span>
-                                        <span class="fw-semibold">@item.NombreHuesped</span>
-                                        <span class="ms-1 aloj-badge-manana">@item.NombreAlojamiento</span>
-                                    </span>
+                                <li class="list-group-item d-flex justify-content-between align-items-center gap-2 py-2">
+                                    <div class="min-w-0">
+                                        <div class="fw-semibold" style="overflow-wrap:anywhere;">@item.NombreHuesped</div>
+                                        <div class="inicio-unidad-debajo"><i class="bi bi-arrow-return-right me-1 text-muted"></i><span class="aloj-badge-manana">@item.NombreAlojamiento</span></div>
+                                    </div>
                                     <a asp-controller="Reservas" asp-action="Details" asp-route-id="@item.ReservaId"
-                                       class="btn btn-outline-secondary btn-sm py-0">Ver</a>
+                                       class="btn btn-outline-secondary btn-sm py-0 flex-shrink-0">Ver</a>
                                 </li>
                             }
                         }
