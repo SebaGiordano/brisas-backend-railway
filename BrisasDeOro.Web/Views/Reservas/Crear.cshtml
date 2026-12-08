@@ -565,7 +565,7 @@
     .vinculada-item {
         display: flex; align-items: center; justify-content: space-between;
         padding: .5rem .75rem; border: 1px solid #dee2e6; border-radius: .375rem;
-        margin-bottom: .4rem; background-color: #fff;
+        margin-bottom: .4rem; background-color: #fff; gap: .5rem;
     }
     .vinculada-item .vinculada-info { font-size: .875rem; }
     .vinculada-item .vinculada-info .text-muted { font-size: .8rem; }
@@ -944,11 +944,11 @@
             const tipoTxt = r.esGrupal ? `Grupo (${r.cantUnidades} unidades)` : r.nombreAlojamiento;
             return `
                 <div class="vinculada-item" data-id="${id}">
-                    <div class="vinculada-info">
-                        <strong>${r.nombreHuesped}</strong>
-                        <span class="text-muted"> — ${tipoTxt}</span>
+                    <div class="vinculada-info min-w-0">
+                        <div class="fw-bold" style="overflow-wrap:anywhere;">${r.nombreHuesped}</div>
+                        <div class="text-muted vinc-aloj"><i class="bi bi-arrow-return-right me-1"></i>${tipoTxt}</div>
                     </div>
-                    <button type="button" class="btn btn-outline-danger btn-sm quitar-vinculada" data-id="${id}">
+                    <button type="button" class="btn btn-outline-danger btn-sm quitar-vinculada flex-shrink-0" data-id="${id}">
                         <i class="bi bi-x-lg"></i>
                     </button>
                 </div>`;

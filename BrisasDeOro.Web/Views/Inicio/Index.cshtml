@@ -39,17 +39,25 @@
         sb.Append("<ul class=\"list-group list-group-flush lista-ver-items\">");
         foreach (var it in items)
         {
-            sb.Append("<li class=\"list-group-item d-flex justify-content-between align-items-center py-2 flex-wrap gap-1\">");
-            sb.Append("<span>");
-            sb.Append($"<span class=\"fw-semibold\">{enc(it.NombreHuesped)}</span>");
-            sb.Append($"<span class=\"ms-1 aloj-badge-checkin\">{enc(it.Unidad)}</span>");
-            sb.Append($"<span class=\"ms-2 text-muted small\">({it.Personas} {(it.Personas == 1 ? "persona" : "personas")})</span>");
+            var url = $"/Reservas/Details/{it.ReservaId}";
+            sb.Append($"<li class=\"list-group-item desayuno-fila{(it.Primero ? " desayuno-primero" : "")}\" data-href=\"{url}\" role=\"link\" tabindex=\"0\">");
+            sb.Append("<div class=\"d-flex align-items-center gap-2\">");
+            sb.Append("<div class=\"flex-grow-1 min-w-0\">");
+            sb.Append("<div class=\"d-flex justify-content-between align-items-baseline gap-2\">");
+            sb.Append($"<div class=\"fw-bold min-w-0\">{enc(it.Unidad)}");
             if (it.Primero)
-                sb.Append("<span class=\"badge bg-success ms-1\">Primer desayuno</span>");
-            if (it.Ultimo)
-                sb.Append("<span class=\"badge bg-warning text-dark ms-1\">Último desayuno</span>");
-            sb.Append("</span>");
-            sb.Append($"<a href=\"/Reservas/Details/{it.ReservaId}\" class=\"btn btn-outline-secondary btn-sm py-0\">Ver</a>");
+                sb.Append("<span class=\"chip-desayuno chip-primero\"><i class=\"bi bi-star-fill me-1\"></i>Primer desayuno</span>");
+            else if (it.Ultimo)
+                sb.Append("<span class=\"chip-desayuno chip-ultimo\">Último desayuno</span>");
+            sb.Append("</div>");
+            sb.Append($"<div class=\"fw-bold text-nowrap\">{it.Personas} {(it.Personas == 1 ? "persona" : "personas")}</div>");
+            sb.Append("</div>");
+            sb.Append($"<div class=\"text-muted small desayuno-titular\"><i class=\"bi bi-arrow-return-right me-1\"></i>{enc(it.NombreHuesped)}</div>");
+            sb.Append("</div>");
+            // Escritorio: botón Ver. Mobile: flechita (la fila entera es tocable)
+            sb.Append($"<a href=\"{url}\" class=\"btn btn-outline-secondary btn-sm desayuno-btn-ver\">Ver</a>");
+            sb.Append("<i class=\"bi bi-chevron-right text-muted desayuno-chevron\"></i>");
+            sb.Append("</div>");
             sb.Append("</li>");
         }
         sb.Append("</ul>");
@@ -240,11 +248,51 @@
     /* ── Tarjetas de desayuno (HOY / MAÑANA): tappables solo cuando hay comensales ── */
     .card-stat-desayuno-clickable {
         cursor: pointer;
+        transition: transform .15s, box-shadow .15s, background-color .15s;
     }
-    @@media (max-width: 991.98px) {
-        .card-stat-desayuno-clickable .display-6 { text-decoration: underline; text-decoration-style: dotted; }
+    .card-stat-desayuno-clickable:active {
+        background-color: #f1f3f5;
+    }
+    @@media (hover: hover) {
+        .card-stat-desayuno-clickable:hover { transform: translateY(-2px); box-shadow: 0 .4rem .9rem rgba(0,0,0,.08); }
+    }
+    .desayuno-divisor {
+        width: 80%;
+        margin: .6rem auto .45rem;
+        border-top: 1px solid #dee2e6;
+    }
+    .desayuno-ver-detalle {
+        font-size: .82rem;
+        font-weight: 600;
+        text-align: center;
+    }
+    .desayuno-ver-detalle .bi {
+        font-size: .75rem;
+        vertical-align: middle;
     }
 
+    /* ── Modal Desayuno: filas tocables con chip de primer/último desayuno ── */
+    #tabs-desayuno .nav-link { padding: .5rem; font-weight: 600; }
+    .desayuno-fila { cursor: pointer; padding: .6rem .5rem; }
+    .desayuno-fila:active { background-color: #f1f3f5; }
+    .desayuno-primero { background-color: #fdf6e3; }
+    .desayuno-titular { padding-left: .9rem; margin-top: .15rem; overflow-wrap: anywhere; }
+    .chip-desayuno { display: inline-flex; align-items: center; font-size: .72rem; font-weight: 600; padding: .15rem .5rem; border-radius: 999px; margin-left: .4rem; vertical-align: middle; white-space: nowrap; }
+    .chip-primero { background-color: #f3e3b0; color: #7a5a00; }
+    .chip-ultimo  { background-color: #e9ecef; color: #6c757d; }
+    .min-w-0 { min-width: 0; }
+    .desayuno-chevron { display: none; }
+    @@media (max-width: 767.98px) {
+        .desayuno-btn-ver { display: none !important; }
+        .desayuno-chevron { display: inline-block; font-size: .9rem; }
+        #modal-desayuno .modal-content { height: auto !important; min-height: unset !important; }
+        #modal-desayuno .modal-dialog { margin: auto .75rem !important; }
+    }
+
+    .aires-col-activos { border-bottom: 1px solid #dee2e6; }
+    @@media (min-width: 768px) {
+        .aires-col-activos { border-bottom: none; border-right: 1px solid #dee2e6; }
+    }
     @@media (max-width: 767.98px) {
         #card-aires-acondicionados .lista-unidades-estado li {
             align-items: flex-start;
@@ -457,6 +505,11 @@
                             @if (Model.ComensalesInvitacionHoy > 0)
                             { <br><span class="fst-italic" style="color:#7c4dbb;">(incluye @Model.ComensalesInvitacionHoy por invitación)</span> }
                         </div>
+                        @if (Model.ComensalesDesayunoHoy > 0)
+                        {
+                            <div class="desayuno-divisor"></div>
+                            <div class="desayuno-ver-detalle text-success">Ver detalle <i class="bi bi-chevron-right"></i></div>
+                        }
                     </div>
                 </div>
             </div>
@@ -470,6 +523,11 @@
                             @if (Model.ComensalesInvitacionManana > 0)
                             { <br><span class="fst-italic" style="color:#7c4dbb;">(incluye @Model.ComensalesInvitacionManana por invitación)</span> }
                         </div>
+                        @if (Model.ComensalesDesayunoManana > 0)
+                        {
+                            <div class="desayuno-divisor"></div>
+                            <div class="desayuno-ver-detalle text-info">Ver detalle <i class="bi bi-chevron-right"></i></div>
+                        }
                     </div>
                 </div>
             </div>
@@ -753,7 +811,7 @@
         }
         <div class="row g-0 h-100">
             @* Activos *@
-            <div class="col-6 border-end p-3">
+            <div class="col-12 col-md-6 p-3 aires-col-activos">
                 <div class="fw-semibold text-success small text-uppercase mb-2" style="letter-spacing:.04em;">
                     <i class="bi bi-check-circle-fill me-1"></i>Activos
                     <span class="badge bg-success ms-1">@airesActivos.Count</span>
@@ -789,7 +847,7 @@
                 }
             </div>
             @* Inactivos *@
-            <div class="col-6 p-3">
+            <div class="col-12 col-md-6 p-3">
                 <div class="fw-semibold text-danger small text-uppercase mb-2" style="letter-spacing:.04em;">
                     <i class="bi bi-x-circle-fill me-1"></i>Inactivos
                     <span class="badge bg-danger ms-1">@airesInactivos.Count</span>
@@ -939,14 +997,14 @@
 
 @* ── Modal: detalle de desayunos por unidad ── *@
 <div class="modal fade" id="modal-desayuno" tabindex="-1" aria-labelledby="modal-desayuno-titulo" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable" style="max-width:520px;">
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title" id="modal-desayuno-titulo"><i class="bi bi-cup-hot me-1"></i>Desayuno</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
             </div>
             <div class="modal-body">
-                <ul class="nav nav-pills mb-3" id="tabs-desayuno" role="tablist">
+                <ul class="nav nav-pills nav-fill mb-3" id="tabs-desayuno" role="tablist">
                     <li class="nav-item" role="presentation">
                         <button class="nav-link active" id="tab-desayuno-hoy" data-bs-toggle="pill"
                                 data-bs-target="#pane-desayuno-hoy" type="button" role="tab"
@@ -996,6 +1054,16 @@
                         abrirModalDesayuno(el.dataset.desayunoDia);
                     });
                 }
+            });
+
+            document.querySelectorAll('#modal-desayuno .desayuno-fila').forEach(function (fila) {
+                fila.addEventListener('click', function (e) {
+                    if (e.target.closest('a')) return;
+                    window.location.href = fila.dataset.href;
+                });
+                fila.addEventListener('keydown', function (e) {
+                    if (e.key === 'Enter') window.location.href = fila.dataset.href;
+                });
             });
         })();
     </script>

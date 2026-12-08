@@ -143,7 +143,7 @@ public class InicioController : Controller
             foreach (var r in reservas.Where(r => FI(r) < dia && FS(r) >= dia && r.IncluyeDesayuno))
             {
                 var primero = dia == FI(r).AddDays(1);
-                var ultimo  = dia == FS(r);
+                var ultimo  = dia == FS(r) && !primero;
 
                 if (r.EsGrupal && r.UnidadesGrupales.Count > 0)
                 {

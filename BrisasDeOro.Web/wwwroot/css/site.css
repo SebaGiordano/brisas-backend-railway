@@ -440,3 +440,4 @@ header .navbar .navbar-nav .nav-link {
 .vinc-aloj { padding-left: .9rem; margin-top: .1rem; }
 .btn-ver-vinc { display: inline-flex !important; align-items: center; justify-content: center; line-height: 1; padding: .35rem .7rem; }
 .min-w-0 { min-width: 0; }
+.vinc-item:last-child { border-bottom: none !important; }

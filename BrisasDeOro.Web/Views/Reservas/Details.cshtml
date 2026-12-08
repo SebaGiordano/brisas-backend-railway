@@ -301,14 +301,14 @@
             {
                 var tipoTxt = r.esGrupal ? $"Grupo ({r.cantUnidades} unidades)" : (string)r.nombreAlojamiento;
                 decimal saldo = r.saldoPendiente;
-                <div class="d-flex justify-content-between align-items-center py-2 border-bottom gap-2">
-                    <div class="min-w-0">
-                        <div class="fw-bold" style="overflow-wrap:anywhere;">@r.nombreHuesped</div>
-                        <div class="text-muted small vinc-aloj"><i class="bi bi-arrow-return-right me-1"></i>@tipoTxt</div>
-                    </div>
-                    <div class="d-flex align-items-center gap-2 flex-shrink-0">
-                        <span class="fw-bold @(saldo > .01m ? "text-danger" : "text-success")">$@(Formato.Numero(saldo))</span>
-                        <a asp-action="Details" asp-route-id="@r.id" class="btn btn-outline-secondary btn-sm btn-ver-vinc">Ver</a>
+                <div class="vinc-item py-2 border-bottom">
+                    <div class="fw-bold" style="overflow-wrap:anywhere;">@r.nombreHuesped</div>
+                    <div class="d-flex justify-content-between align-items-center gap-2 mt-1">
+                        <div class="text-muted small vinc-aloj min-w-0"><i class="bi bi-arrow-return-right me-1"></i>@tipoTxt</div>
+                        <div class="d-flex align-items-center gap-2 flex-shrink-0">
+                            <span class="fw-bold @(saldo > .01m ? "text-danger" : "text-success")">$@(Formato.Numero(saldo))</span>
+                            <a asp-action="Details" asp-route-id="@r.id" class="btn btn-outline-secondary btn-sm btn-ver-vinc">Ver</a>
+                        </div>
                     </div>
                 </div>
             }
