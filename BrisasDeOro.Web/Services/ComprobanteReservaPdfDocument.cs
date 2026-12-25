@@ -45,8 +45,15 @@ public class ComprobanteReservaPdfDocument : IDocument
         var subtotalAireGlobal  = _reserva.PrecioAireDiario.HasValue
             ? diasAireTotalGlobal * _reserva.PrecioAireDiario.Value : 0;
 
+        var diasDesayunoTotal      = _reserva.DesayunoParcial ? _reserva.DesayunoDias.Count : 0;
+        var subtotalDesayunoGlobal = _reserva.DesayunoParcial ? _reserva.DesayunoDias.Sum(d => d.MontoDia) : 0;
+        var montoDesayunoDia       = diasDesayunoTotal > 0 ? _reserva.DesayunoDias.First().MontoDia : 0;
+
+        string[] diasSemanaAbrevPdf = { "Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb" };
+        string FmtDiaPdf(DateTime f) => $"{diasSemanaAbrevPdf[(int)f.DayOfWeek]} {f.Day}";
+
         var tarifaDia = (!_reserva.EsInvitacion && noches > 0)
-            ? (decimal?)((_reserva.MontoTotal - subtotalAireGlobal) / noches) : null;
+            ? (decimal?)((_reserva.MontoTotal - subtotalAireGlobal - subtotalDesayunoGlobal) / noches) : null;
 
         var totalCobrado   = _reserva.Pagos.Sum(p => p.Monto);
         var saldoPendiente = _reserva.MontoTotal - totalCobrado;
@@ -103,10 +110,14 @@ public class ComprobanteReservaPdfDocument : IDocument
                 // ── Datos del titular ──
                 col.Item().PaddingTop(16).Text("DATOS DEL TITULAR").FontSize(10).Bold().FontColor(Colors.Grey.Darken3);
 
+                var desayunoTexto = _reserva.DesayunoParcial
+                    ? $"Parcial · {diasDesayunoTotal} de {noches} día{(noches != 1 ? "s" : "")} ({string.Join(", ", _reserva.DesayunoDias.OrderBy(d => d.Fecha).Select(d => FmtDiaPdf(d.Fecha)))})"
+                    : (_reserva.IncluyeDesayuno ? "Sí" : "No");
+
                 FilaCampos(col,
                     ("TITULAR", _reserva.NombreHuesped),
                     ("TELÉFONO", string.IsNullOrEmpty(_reserva.Telefono) ? "No registrado" : _reserva.Telefono),
-                    ("¿INCLUYE DESAYUNO?", _reserva.IncluyeDesayuno ? "Sí" : "No"));
+                    ("¿INCLUYE DESAYUNO?", desayunoTexto));
 
                 // ── Alojamiento ──
                 col.Item().PaddingTop(12).LineHorizontal(0.5f).LineColor(Colors.Grey.Lighten2);
@@ -164,19 +175,30 @@ public class ComprobanteReservaPdfDocument : IDocument
                     ("NOCHES", noches.ToString()),
                 };
                 if (tarifaDia.HasValue)
-                    camposFechas.Add(("TARIFA POR DÍA", Formato.Moneda(Math.Round(tarifaDia.Value, 0))));
+                    camposFechas.Add((
+                        _reserva.DesayunoParcial ? "TARIFA POR DÍA (SIN DESAYUNO)" : "TARIFA POR DÍA",
+                        Formato.Moneda(Math.Round(tarifaDia.Value, 0))));
 
                 FilaCampos(col, camposFechas.ToArray());
 
-                if (diasAireTotalGlobal > 0)
+                if (diasAireTotalGlobal > 0 || diasDesayunoTotal > 0)
                 {
                     col.Item().PaddingTop(6).Column(c =>
                     {
-                        c.Item().Text("AIRE ACONDICIONADO ADICIONAL")
+                        c.Item().Text("ADICIONALES")
                             .FontSize(7.5f).FontColor(Colors.Grey.Darken1).SemiBold();
-                        c.Item().PaddingTop(1)
-                            .Text($"{diasAireTotalGlobal} día{(diasAireTotalGlobal != 1 ? "s" : "")} × {Formato.Moneda(_reserva.PrecioAireDiario!.Value)} = {Formato.Moneda(subtotalAireGlobal)}")
-                            .FontSize(9.5f).FontColor(Colors.Blue.Darken1);
+                        if (diasAireTotalGlobal > 0)
+                        {
+                            c.Item().PaddingTop(1)
+                                .Text($"Aire: {diasAireTotalGlobal} día{(diasAireTotalGlobal != 1 ? "s" : "")} × {Formato.Moneda(_reserva.PrecioAireDiario!.Value)} = {Formato.Moneda(subtotalAireGlobal)}")
+                                .FontSize(9.5f).FontColor(Colors.Blue.Darken1);
+                        }
+                        if (diasDesayunoTotal > 0)
+                        {
+                            c.Item().PaddingTop(1)
+                                .Text($"Desayuno: {diasDesayunoTotal} día{(diasDesayunoTotal != 1 ? "s" : "")} × {Formato.Moneda(montoDesayunoDia)} ({_reserva.CantidadHuespedes} personas) = {Formato.Moneda(subtotalDesayunoGlobal)}")
+                                .FontSize(9.5f).FontColor("#a15c00");
+                        }
                     });
                 }
 
@@ -184,18 +206,29 @@ public class ComprobanteReservaPdfDocument : IDocument
                 col.Item().PaddingTop(12).LineHorizontal(0.5f).LineColor(Colors.Grey.Lighten2);
                 col.Item().PaddingTop(16).Text("RESUMEN").FontSize(10).Bold().FontColor(Colors.Grey.Darken3);
 
-                if (diasAireTotalGlobal > 0)
+                if (diasAireTotalGlobal > 0 || diasDesayunoTotal > 0)
                 {
                     col.Item().PaddingTop(6).Row(row =>
                     {
                         row.RelativeItem().Text("Subtotal alojamiento:").FontSize(9);
-                        row.RelativeItem().AlignRight().Text($"{Formato.Moneda(_reserva.MontoTotal - subtotalAireGlobal)}").SemiBold();
+                        row.RelativeItem().AlignRight().Text($"{Formato.Moneda(_reserva.MontoTotal - subtotalAireGlobal - subtotalDesayunoGlobal)}").SemiBold();
                     });
-                    col.Item().Row(row =>
+                    if (diasAireTotalGlobal > 0)
                     {
-                        row.RelativeItem().Text("Subtotal aire acondicionado adicional:").FontSize(9);
-                        row.RelativeItem().AlignRight().Text($"{Formato.Moneda(subtotalAireGlobal)}").SemiBold();
-                    });
+                        col.Item().Row(row =>
+                        {
+                            row.RelativeItem().Text("Subtotal aire acondicionado adicional:").FontSize(9);
+                            row.RelativeItem().AlignRight().Text($"{Formato.Moneda(subtotalAireGlobal)}").SemiBold();
+                        });
+                    }
+                    if (diasDesayunoTotal > 0)
+                    {
+                        col.Item().Row(row =>
+                        {
+                            row.RelativeItem().Text("Subtotal desayuno adicional:").FontSize(9);
+                            row.RelativeItem().AlignRight().Text($"{Formato.Moneda(subtotalDesayunoGlobal)}").SemiBold();
+                        });
+                    }
                 }
 
                 // Bloque azul — aparece siempre, con o sin aire

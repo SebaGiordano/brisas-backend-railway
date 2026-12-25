@@ -257,6 +257,7 @@ public class ReservasController : Controller
             .Include(r => r.Pagos.OrderBy(p => p.Fecha))
             .Include(r => r.UnidadesGrupales)
                 .ThenInclude(u => u.Alojamiento)
+            .Include(r => r.DesayunoDias.OrderBy(d => d.Fecha))
             .FirstOrDefaultAsync(r => r.Id == id);
 
         if (reserva == null) return NotFound();
