@@ -54,10 +54,31 @@ public class CalendarioController : Controller
             .Select(a => new { a.Id, a.Nombre, a.Capacidad })
             .ToListAsync();
 
+        var reservaIds = reservas.Select(r => r.Id).ToList();
+
+        var diasAirePorReserva = await _context.ReservaAireDias
+            .Where(a => reservaIds.Contains(a.ReservaId))
+            .GroupBy(a => a.ReservaId)
+            .Select(g => new { reservaId = g.Key, cantidad = g.Count() })
+            .ToDictionaryAsync(x => x.reservaId, x => x.cantidad);
+
+        var desayunoPorReserva = await _context.ReservaDesayunoDias
+            .Where(d => reservaIds.Contains(d.ReservaId))
+            .GroupBy(d => d.ReservaId)
+            .Select(g => new { reservaId = g.Key, dias = g.Count(), monto = g.Sum(x => x.MontoDia) })
+            .ToDictionaryAsync(x => x.reservaId, x => new { x.dias, x.monto });
+
         var reservasData = reservas.Select(r =>
         {
             var totalCobrado   = r.Pagos.Sum(p => p.Monto);
             var saldoPendiente = r.MontoTotal - totalCobrado;
+
+            var noches = (r.FechaSalida - r.FechaIngreso).Days;
+            var cantAireDias    = diasAirePorReserva.TryGetValue(r.Id, out var ad) ? ad : 0;
+            var subtotalAire    = r.PrecioAireDiario.HasValue ? cantAireDias * r.PrecioAireDiario.Value : 0;
+            var diasDesayuno    = r.DesayunoParcial && desayunoPorReserva.TryGetValue(r.Id, out var dd) ? dd.dias : 0;
+            var subtotalDesayuno = r.DesayunoParcial && desayunoPorReserva.TryGetValue(r.Id, out var dd2) ? dd2.monto : 0;
+
             return new
             {
                 id                = r.Id,
@@ -66,11 +87,16 @@ public class CalendarioController : Controller
                 nombreHuesped     = r.NombreHuesped,
                 cantidadHuespedes = r.CantidadHuespedes,
                 incluyeDesayuno   = r.IncluyeDesayuno,
+                desayunoParcial   = r.DesayunoParcial,
+                diasDesayuno,
+                mananasPosibles   = noches,
+                subtotalAire,
+                subtotalDesayuno,
                 fechaIngreso      = r.FechaIngreso.ToString("yyyy-MM-dd"),
                 fechaSalida       = r.FechaSalida.ToString("yyyy-MM-dd"),
                 montoTotal        = r.MontoTotal,
-                precioPorDia      = (r.FechaSalida - r.FechaIngreso).Days > 0 && !r.EsInvitacion
-                                        ? Math.Round(r.MontoTotal / (r.FechaSalida - r.FechaIngreso).Days, 0)
+                precioPorDia      = noches > 0 && !r.EsInvitacion
+                                        ? Math.Round((r.MontoTotal - subtotalAire - subtotalDesayuno) / noches, 0)
                                         : (decimal?)null,
                 esInvitacion      = r.EsInvitacion,
                 esGrupal          = r.EsGrupal,

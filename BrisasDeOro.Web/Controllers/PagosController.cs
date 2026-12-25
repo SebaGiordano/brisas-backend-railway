@@ -37,6 +37,8 @@ public class PagosController : Controller
         var tienePagosPrevios = reserva.Pagos.Any();
         ViewBag.TienePagosPrevios = tienePagosPrevios;
 
+        var (tarifaPorDia, desayunoParcial) = await CalcularTarifaPorDiaAsync(reserva);
+
         var vm = new AgregarPagoViewModel
         {
             ReservaId         = reserva.Id,
@@ -49,6 +51,8 @@ public class PagosController : Controller
             MontoTotal        = reserva.MontoTotal,
             TotalCobrado      = totalCobrado,
             SaldoPendiente    = saldoPendiente,
+            TarifaPorDia      = tarifaPorDia,
+            DesayunoParcial   = desayunoParcial,
             Monto             = saldoPendiente,
             // Reserva ya terminada (ej.: carga de temporadas anteriores): la fecha arranca vacía y hay que elegirla
             Fecha = reserva.FechaSalida.Date < DateTime.Today ? null : DateTime.Today,
@@ -171,5 +175,26 @@ public class PagosController : Controller
         vm.MontoTotal        = reserva.MontoTotal;
         vm.TotalCobrado      = totalCobrado;
         vm.SaldoPendiente    = reserva.MontoTotal - totalCobrado;
+
+        (vm.TarifaPorDia, vm.DesayunoParcial) = await CalcularTarifaPorDiaAsync(reserva);
+    }
+
+    // Mismo criterio que Details.cshtml y el PDF: tarifa por día = (MontoTotal − aire − desayuno) / noches
+    private async Task<(decimal? TarifaPorDia, bool DesayunoParcial)> CalcularTarifaPorDiaAsync(Reserva reserva)
+    {
+        var noches = (reserva.FechaSalida - reserva.FechaIngreso).Days;
+
+        var cantAireDias = await _context.ReservaAireDias.CountAsync(a => a.ReservaId == reserva.Id);
+        var subtotalAire = reserva.PrecioAireDiario.HasValue ? cantAireDias * reserva.PrecioAireDiario.Value : 0;
+
+        var subtotalDesayuno = reserva.DesayunoParcial
+            ? await _context.ReservaDesayunoDias.Where(d => d.ReservaId == reserva.Id).SumAsync(d => d.MontoDia)
+            : 0;
+
+        var tarifaPorDia = (!reserva.EsInvitacion && noches > 0)
+            ? (decimal?)Math.Round((reserva.MontoTotal - subtotalAire - subtotalDesayuno) / noches, 0)
+            : null;
+
+        return (tarifaPorDia, reserva.DesayunoParcial);
     }
 }

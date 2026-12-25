@@ -189,15 +189,23 @@ public class ComprobanteReservaPdfDocument : IDocument
                             .FontSize(7.5f).FontColor(Colors.Grey.Darken1).SemiBold();
                         if (diasAireTotalGlobal > 0)
                         {
-                            c.Item().PaddingTop(1)
-                                .Text($"Aire: {diasAireTotalGlobal} día{(diasAireTotalGlobal != 1 ? "s" : "")} × {Formato.Moneda(_reserva.PrecioAireDiario!.Value)} = {Formato.Moneda(subtotalAireGlobal)}")
-                                .FontSize(9.5f).FontColor(Colors.Blue.Darken1);
+                            c.Item().PaddingTop(1).Text(t =>
+                            {
+                                t.Span("Aire: ").FontSize(9.5f).FontColor(Colors.Blue.Darken1).SemiBold();
+                                t.Span($"{diasAireTotalGlobal} día{(diasAireTotalGlobal != 1 ? "s" : "")} × {Formato.Moneda(_reserva.PrecioAireDiario!.Value)} = ")
+                                    .FontSize(9.5f).FontColor(Colors.Blue.Darken1);
+                                t.Span(Formato.Moneda(subtotalAireGlobal)).FontSize(9.5f).FontColor(Colors.Blue.Darken1).SemiBold();
+                            });
                         }
                         if (diasDesayunoTotal > 0)
                         {
-                            c.Item().PaddingTop(1)
-                                .Text($"Desayuno: {diasDesayunoTotal} día{(diasDesayunoTotal != 1 ? "s" : "")} × {Formato.Moneda(montoDesayunoDia)} ({_reserva.CantidadHuespedes} personas) = {Formato.Moneda(subtotalDesayunoGlobal)}")
-                                .FontSize(9.5f).FontColor("#a15c00");
+                            c.Item().PaddingTop(1).Text(t =>
+                            {
+                                t.Span("Desayuno: ").FontSize(9.5f).FontColor("#a15c00").SemiBold();
+                                t.Span($"{diasDesayunoTotal} día{(diasDesayunoTotal != 1 ? "s" : "")} × {Formato.Moneda(montoDesayunoDia)} ({_reserva.CantidadHuespedes} personas) = ")
+                                    .FontSize(9.5f).FontColor("#a15c00");
+                                t.Span(Formato.Moneda(subtotalDesayunoGlobal)).FontSize(9.5f).FontColor("#a15c00").SemiBold();
+                            });
                         }
                     });
                 }

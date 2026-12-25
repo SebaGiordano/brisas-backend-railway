@@ -2,7 +2,7 @@
 @{
     ViewData["Title"] = "Registrar pago";
     var noches     = (Model.FechaSalida - Model.FechaIngreso).Days;
-    var tarifaDia  = (noches > 0) ? (decimal?)(Model.MontoTotal / noches) : null;
+    var tarifaDia  = Model.TarifaPorDia;
     var fromCalendario       = Model.From == "calendario";
     var fromSaldosPendientes = Model.From == "saldos-pendientes";
     var fromFacturacion      = Model.From == "facturacion";
@@ -107,7 +107,7 @@
                 @Model.NombreAlojamiento
                 @if (tarifaDia.HasValue)
                 {
-                    <text> · $@Formato.Numero(Math.Round(tarifaDia.Value, 0)) por día</text>
+                    <text> · $@Formato.Numero(Math.Round(tarifaDia.Value, 0)) por día@(Model.DesayunoParcial ? " sin desayuno" : "")</text>
                 }
             </div>
             <div class="ficha-linea">
@@ -141,6 +141,10 @@
                     @if (tarifaDia.HasValue)
                     {
                         <text>$@Formato.Numero(Math.Round(tarifaDia.Value, 0))</text>
+                        if (Model.DesayunoParcial)
+                        {
+                            <div class="small text-muted fw-normal">(sin desayuno)</div>
+                        }
                     }
                     else
                     {

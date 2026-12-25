@@ -318,12 +318,13 @@
         const firstName = full.split(/\s+/)[0];
         const p         = personasOverride ?? res.cantidadHuespedes;
         const d         = res.incluyeDesayuno;
-        const des       = d ? 'C/D' : 'S/D';
+        const des       = res.desayunoParcial ? `C/D ${res.diasDesayuno}/${res.mananasPosibles}` : (d ? 'C/D' : 'S/D');
+        const desLarga  = res.desayunoParcial ? `Desayuno parcial ${res.diasDesayuno}/${res.mananasPosibles}` : (d ? 'Con desayuno' : 'Sin desayuno');
         if (nights === 1) return firstName;
         if (nights === 2) return `${firstName} | ${p}p | ${des}`;
         if (nights === 3) return `${full} | ${p}p | ${des}`;
         if (nights <= 5)  return `${full} | ${p} pers. | ${des}`;
-        return `${full} | ${p} personas | ${d ? 'Con desayuno' : 'Sin desayuno'}`;
+        return `${full} | ${p} personas | ${desLarga}`;
     }
 
     // ── Ajuste de font-size por celda (Canvas + búsqueda binaria) ─────────────
@@ -477,8 +478,10 @@
   <tr><td class="text-muted">Egreso</td>     <td>${fmtFecha(res.fechaSalida)}</td></tr>
   <tr><td class="text-muted">Noches</td>     <td>${noches}</td></tr>
   <tr><td class="text-muted">Personas</td>   <td>${res.cantidadHuespedes}</td></tr>
-  <tr><td class="text-muted">Desayuno</td>   <td>${res.incluyeDesayuno ? 'Sí incluye' : 'No incluye'}</td></tr>
-  ${res.precioPorDia != null ? `<tr><td class="text-muted">Tarifa por día</td><td>${fmtPeso(res.precioPorDia)}</td></tr>` : ''}
+  <tr><td class="text-muted">Desayuno</td>   <td>${res.desayunoParcial ? `Parcial · ${res.diasDesayuno} de ${res.mananasPosibles} días` : (res.incluyeDesayuno ? 'Sí incluye' : 'No incluye')}</td></tr>
+  ${res.precioPorDia != null ? `<tr><td class="text-muted">Tarifa por día${res.desayunoParcial ? ' (sin desayuno)' : ''}</td><td>${fmtPeso(res.precioPorDia)}</td></tr>` : ''}
+  ${res.subtotalAire > 0 ? `<tr><td class="text-muted">Aire adicional</td><td>${fmtPeso(res.subtotalAire)}</td></tr>` : ''}
+  ${res.subtotalDesayuno > 0 ? `<tr><td class="text-muted">Desayuno adicional</td><td>${fmtPeso(res.subtotalDesayuno)}</td></tr>` : ''}
   <tr><td class="text-muted">Total estadía</td>
       <td>${fmtPeso(res.montoTotal)}</td></tr>
   <tr><td class="text-muted">Total cobrado</td>

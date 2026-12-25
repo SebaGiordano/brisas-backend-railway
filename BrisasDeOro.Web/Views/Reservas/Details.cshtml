@@ -58,6 +58,7 @@
     .detalle-valor   { font-size: 1rem; }
     #tabla-pagos.modo-edicion .fila-pago { cursor: pointer; background-color: #fffbea; }
     #tabla-pagos.modo-edicion .fila-pago:hover { background-color: #fff3c4; }
+    .chip-dia-detalle { display:inline-block; font-size:.78rem; font-weight:600; padding:.15rem .55rem; border-radius:.35rem; background:#fff3cd; color:#7a5a00; border:1px solid #f0dca0; }
     @@media (max-width: 767.98px) {
         #modal-editar-pago .modal-content { height: auto !important; min-height: unset !important; }
         #modal-editar-pago .modal-footer { padding-bottom: 1rem !important; }
@@ -101,7 +102,6 @@
         /* Aire acondicionado adicional: ancho completo, label y valor en renglones propios */
         #fechas-precios-row .fp-aire { flex: 0 0 100% !important; max-width: 100% !important; }
         #fechas-precios-row .fp-aire .detalle-valor { white-space: nowrap !important; }
-        .chip-dia-detalle { display:inline-block; font-size:.75rem; font-weight:600; padding:.1rem .5rem; border-radius:.35rem; background:#fff3cd; color:#7a5a00; border:1px solid #f0dca0; }
         /* Totales (caso sin aire): renglón propio con label izquierda · valor derecha */
         #fechas-precios-row .fp-total { flex: 0 0 100% !important; max-width: 100% !important; display: flex !important; justify-content: space-between !important; align-items: baseline !important; }
         #fechas-precios-row .fp-total .detalle-label,
@@ -738,13 +738,13 @@ else
                                 @if (diasAireTotalGlobal > 0)
                                 {
                                     <div class="detalle-valor" style="color:#0d6efd;">
-                                        Aire: @diasAireTotalGlobal día@(diasAireTotalGlobal != 1 ? "s" : "") × $@Formato.Numero(Model.PrecioAireDiario!.Value) = <strong>$@Formato.Numero(subtotalAireGlobal)</strong>
+                                        <strong>Aire:</strong> <strong>@diasAireTotalGlobal día@(diasAireTotalGlobal != 1 ? "s" : "")</strong> × $@Formato.Numero(Model.PrecioAireDiario!.Value) = <strong>$@Formato.Numero(subtotalAireGlobal)</strong>
                                     </div>
                                 }
                                 @if (diasDesayunoTotal > 0)
                                 {
                                     <div class="detalle-valor" style="color:#a15c00;">
-                                        Desayuno: @diasDesayunoTotal día@(diasDesayunoTotal != 1 ? "s" : "") × $@Formato.Numero(montoDesayunoDia) (@Model.CantidadHuespedes personas) = <strong>$@Formato.Numero(subtotalDesayunoGlobal)</strong>
+                                        <strong>Desayuno:</strong> <strong>@diasDesayunoTotal día@(diasDesayunoTotal != 1 ? "s" : "")</strong> × $@Formato.Numero(montoDesayunoDia) (@Model.CantidadHuespedes personas) = <strong>$@Formato.Numero(subtotalDesayunoGlobal)</strong>
                                     </div>
                                 }
                             </div>
