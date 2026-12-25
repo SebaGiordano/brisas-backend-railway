@@ -35,6 +35,13 @@
         : saldoPendiente > 0                          ? "#8a6d00"
                                                       : "#198754";
 
+    // Clase para el fondo mobile del recuadro "Estado de pago" (distinta de pago-* del chip
+    // del encabezado, para que el fondo de color no se pinte en toda la columna en escritorio).
+    string estadoPagoCajaClase = Model.EsInvitacion   ? "estado-pago-invitacion"
+        : totalCobrado == 0                           ? "estado-pago-sin-sena"
+        : saldoPendiente > 0                          ? "estado-pago-senado"
+                                                      : "estado-pago-pagado";
+
     string estadoBadgeClase = Model.Estado switch
     {
         EstadoReserva.Confirmada => "bg-success",
@@ -149,10 +156,10 @@
         #fechas-precios-row .fp-monto-cobrado { background-color: #eafaf1 !important; border-left: 3px solid #198754 !important; }
         #fechas-precios-row .fp-monto-saldo { background-color: #fdecea !important; border-left: 3px solid #dc3545 !important; }
         /* Estado de pago (recuadro): mismo criterio que Total cobrado/Saldo pendiente, color según el estado */
-        #fechas-precios-row .fp-monto-destacado.pago-sin-sena   { background-color: #fdecea !important; border-left: 3px solid #dc3545 !important; }
-        #fechas-precios-row .fp-monto-destacado.pago-senado     { background-color: #fff8e1 !important; border-left: 3px solid #ffc107 !important; }
-        #fechas-precios-row .fp-monto-destacado.pago-pagado     { background-color: #eafaf1 !important; border-left: 3px solid #198754 !important; }
-        #fechas-precios-row .fp-monto-destacado.pago-invitacion { background-color: #f3eefc !important; border-left: 3px solid #6f42c1 !important; }
+        #fechas-precios-row .fp-monto-destacado.estado-pago-sin-sena   { background-color: #fdecea !important; border-left: 3px solid #dc3545 !important; }
+        #fechas-precios-row .fp-monto-destacado.estado-pago-senado     { background-color: #fff8e1 !important; border-left: 3px solid #ffc107 !important; }
+        #fechas-precios-row .fp-monto-destacado.estado-pago-pagado     { background-color: #eafaf1 !important; border-left: 3px solid #198754 !important; }
+        #fechas-precios-row .fp-monto-destacado.estado-pago-invitacion { background-color: #f3eefc !important; border-left: 3px solid #6f42c1 !important; }
         /* Fecha de registro: separador arriba y abajo, fondo suave, más aire interno */
         #fila-fecha-registro { border-top: 1px solid #dee2e6 !important; border-bottom: 1px solid #dee2e6 !important; background-color: #f8f9fa !important; border-radius: 4px !important; padding: .6rem .75rem !important; }
         /* Botón "Agregar pago" del card header: contenido centrado */
@@ -573,8 +580,8 @@
                                 <div class="detalle-valor fw-bold fs-5">$@Formato.Numero(Model.MontoTotal)</div>
                             </div>
                         }
-                        <div class="@colTotalesGrupal fp-total fp-monto-destacado @estadoPagoClase">
-                            <div class="detalle-label">Estado de pago</div>
+                        <div class="@colTotalesGrupal fp-total fp-monto-destacado @estadoPagoCajaClase">
+                            <div class="detalle-label" style="color:@estadoPagoTextoColor; font-weight:bold;">Estado de pago</div>
                             <div class="p-2 rounded" style="background-color:@estadoPagoFondo; border-left:3px solid @estadoPagoBorde;">
                                 <div class="detalle-valor fw-bold fs-5" style="color:@estadoPagoTextoColor;">@estadoPagoTexto</div>
                             </div>
@@ -812,8 +819,8 @@ else
                                 <div class="detalle-valor fw-bold fs-5">$@Formato.Numero(Model.MontoTotal)</div>
                             </div>
                         }
-                        <div class="@colTotalesIndividual fp-total fp-monto-destacado @estadoPagoClase">
-                            <div class="detalle-label">Estado de pago</div>
+                        <div class="@colTotalesIndividual fp-total fp-monto-destacado @estadoPagoCajaClase">
+                            <div class="detalle-label" style="color:@estadoPagoTextoColor; font-weight:bold;">Estado de pago</div>
                             <div class="p-2 rounded" style="background-color:@estadoPagoFondo; border-left:3px solid @estadoPagoBorde;">
                                 <div class="detalle-valor fw-bold fs-5" style="color:@estadoPagoTextoColor;">@estadoPagoTexto</div>
                             </div>
