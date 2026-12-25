@@ -111,15 +111,15 @@
 
             <div class="mb-3">
                 <label class="form-label fw-semibold d-block">¿Incluye desayuno?</label>
-                <div class="btn-group flex-wrap" role="group" id="selector-desayuno">
+                <div class="d-flex flex-wrap gap-2" role="group" id="selector-desayuno">
                     <input type="radio" class="btn-check" name="DesayunoOpcion" id="desayuno-opcion-con" value="con">
-                    <label class="btn btn-outline-success" for="desayuno-opcion-con">Con desayuno</label>
+                    <label class="btn opcion-desayuno" for="desayuno-opcion-con"><i class="bi bi-cup-hot me-1"></i>Con desayuno</label>
 
                     <input type="radio" class="btn-check" name="DesayunoOpcion" id="desayuno-opcion-sin" value="sin">
-                    <label class="btn btn-outline-secondary" for="desayuno-opcion-sin">Sin desayuno</label>
+                    <label class="btn opcion-desayuno" for="desayuno-opcion-sin"><i class="bi bi-slash-circle me-1"></i>Sin desayuno</label>
 
                     <input type="radio" class="btn-check" name="DesayunoOpcion" id="desayuno-opcion-parcial" value="parcial">
-                    <label class="btn btn-outline-warning" for="desayuno-opcion-parcial" id="label-desayuno-opcion-parcial">Desayuno parcial</label>
+                    <label class="btn opcion-desayuno" for="desayuno-opcion-parcial" id="label-desayuno-opcion-parcial"><i class="bi bi-circle-half me-1"></i>Desayuno parcial</label>
                 </div>
                 <input asp-for="IncluyeDesayuno" type="hidden" id="IncluyeDesayuno" />
                 <input asp-for="DesayunoParcial" type="hidden" id="DesayunoParcial" />
@@ -127,21 +127,22 @@
 
             <div id="seccion-desayuno-parcial" class="d-none border rounded p-3 mb-3" style="background-color:#fdf6e3; border-color:#f0dca0 !important;">
                 <div class="fw-bold mb-2"><i class="bi bi-cup-hot me-1"></i>Desayuno parcial</div>
-                <div class="mb-2">
-                    <button type="button" class="btn btn-outline-secondary btn-sm" id="desayuno-dias-todas">Todas</button>
-                    <button type="button" class="btn btn-outline-secondary btn-sm" id="desayuno-dias-ninguna">Ninguna</button>
-                </div>
+                <div class="small text-muted mb-2">Tildá los días en que desayunan.</div>
                 <div id="calendario-desayuno-dias" class="d-flex flex-wrap gap-2 grilla-dias-aire"></div>
-                <div class="mt-3" id="desayuno-monto-bloque">
-                    <label for="DesayunoMontoDia" class="form-label">Desayuno por día ($)</label>
-                    <div class="input-group" style="max-width:320px;">
+                <div class="mt-3 d-flex flex-wrap align-items-center gap-2" id="desayuno-monto-bloque">
+                    <label for="DesayunoMontoDia" class="mb-0 fw-semibold">Desayuno por día</label>
+                    <div class="input-group" style="width:180px;">
                         <span class="input-group-text">$</span>
-                        <input type="number" step="0.01" min="0" class="form-control" id="DesayunoMontoDia" placeholder="0,00" />
-                        <span class="input-group-text" id="desayuno-personas-txt">(0 personas)</span>
+                        <input type="number" step="1" min="0" class="form-control" id="DesayunoMontoDia" placeholder="0" />
                     </div>
-                    <div class="form-text d-none" id="desayuno-sin-tarifa-aviso">Sin tarifa de desayuno configurada — ingresá el monto manualmente.</div>
+                    <span class="text-muted" id="desayuno-personas-txt">0 personas</span>
                 </div>
-                <div id="resumen-desayuno" class="mt-3 p-2 rounded" style="background-color:#fff; border-left:3px solid #a15c00; font-size:.85rem;"></div>
+                <div class="form-text d-none" id="desayuno-sin-tarifa-aviso">Sin tarifa de desayuno configurada — ingresá el monto manualmente.</div>
+                <hr class="my-3" style="border-color:#e6cf8f;" />
+                <div class="d-flex justify-content-between align-items-center" id="resumen-desayuno">
+                    <span class="fw-semibold">Subtotal desayuno (<span id="resumen-desayuno-dias">0 días</span>)</span>
+                    <strong id="resumen-desayuno-monto">$0</strong>
+                </div>
             </div>
             <hr class="my-3" />
 
@@ -294,7 +295,7 @@
             <div class="row g-3">
                 <div class="col-md-4">
                     <label asp-for="PrecioPorDia" class="form-label">
-                        Precio por día <span class="text-danger">*</span>
+                        Precio por día <span class="text-muted fw-normal small d-none" id="precio-sin-desayuno-tag">(sin desayuno)</span> <span class="text-danger">*</span>
                     </label>
                     <div class="input-group">
                         <span class="input-group-text">$</span>
@@ -357,12 +358,12 @@
                                 <span class="desglose-subtotal-label">Subtotal alojamiento:</span>
                                 <span class="desglose-subtotal-monto" id="desglose-subtotal-alojamiento">$0</span>
                             </div>
-                            <div class="desglose-subtotal">
+                            <div class="desglose-subtotal" id="desglose-subtotal-aire-row">
                                 <span class="desglose-subtotal-label">Subtotal aire acondicionado adicional:</span>
                                 <span class="desglose-subtotal-monto" id="desglose-subtotal-aire">$0</span>
                             </div>
                             <div class="desglose-subtotal" id="desglose-subtotal-desayuno-row">
-                                <span class="desglose-subtotal-label">Desayuno adicional · <span id="desglose-desayuno-dias">0</span> día<span id="desglose-desayuno-dias-pl">s</span> × $<span id="desglose-desayuno-precio">0</span> (<span id="desglose-desayuno-personas">0</span> personas):</span>
+                                <span class="desglose-subtotal-label">Subtotal desayuno adicional:</span>
                                 <span class="desglose-subtotal-monto" id="desglose-subtotal-desayuno">$0</span>
                             </div>
                         </div>
@@ -583,6 +584,18 @@
         align-items: center;
         justify-content: center;
     }
+    .opcion-desayuno {
+        border: 1px solid #ced4da; background: #fff; color: #495057;
+        padding: .45rem .9rem; border-radius: .5rem; font-weight: 500;
+    }
+    .opcion-desayuno:hover { border-color: #9ec5fe; color: #0d6efd; }
+    .btn-check:checked + .opcion-desayuno {
+        border-color: #0d6efd; background-color: #e7f1ff; color: #0d6efd; font-weight: 600;
+    }
+    .btn-check:checked + .opcion-desayuno::after { content: "\F26E"; font-family: "bootstrap-icons"; margin-left: .4rem; }
+    .chip-dia-desayuno { border: 1px solid #ced4da; background: #fff; color: #6c757d; border-radius: .4rem; }
+    .btn-check:checked + .chip-dia-desayuno { border-color: #d39e00; background-color: #ffc107; color: #212529; font-weight: 600; }
+    .btn-check:checked + .chip-dia-desayuno::before { content: "\F26E"; font-family: "bootstrap-icons"; margin-right: .25rem; }
     /* En táctiles el :hover queda "pegado" tras tocar y el label se ve azul
        aunque el checkbox ya esté desmarcado. Se anula el hover en esos casos
        (no afecta el hover real de mouse en escritorio). */
@@ -874,13 +887,9 @@
         // Modo desglose (igual al detalle de la reserva): aire y/o desayuno activos con al menos 1 día
         gid('desglose-subtotal-alojamiento').textContent = fmtMonedaAire(montoAlojamiento);
         gid('desglose-subtotal-aire').textContent = fmtMonedaAire(subtotalAire);
+        gid('desglose-subtotal-aire-row').classList.toggle('d-none', totalDias === 0);
         gid('desglose-subtotal-desayuno-row').classList.toggle('d-none', diasDesayuno === 0);
         if (diasDesayuno > 0) {
-            const montoDiaDesayuno = parseFloat(gid('DesayunoMontoDia').value) || 0;
-            gid('desglose-desayuno-dias').textContent = diasDesayuno;
-            gid('desglose-desayuno-dias-pl').textContent = diasDesayuno !== 1 ? 's' : '';
-            gid('desglose-desayuno-precio').textContent = montoDiaDesayuno.toLocaleString('es-AR');
-            gid('desglose-desayuno-personas').textContent = parseInt(gid('CantidadHuespedes').value) || 0;
             gid('desglose-subtotal-desayuno').textContent = fmtMonedaAire(subtotalDesayuno);
         }
         gid('desglose-total-final-detalle').textContent = fmtMonedaAire(totalFinal);
@@ -1058,19 +1067,18 @@
     }
 
     function actualizarResumenDesayuno() {
-        const resumenEl = gid('resumen-desayuno');
+        const diasEl  = gid('resumen-desayuno-dias');
+        const montoEl = gid('resumen-desayuno-monto');
         if (!desayunoParcialActivo() || desayunoDiasSeleccionados.size === 0) {
-            resumenEl.innerHTML = '';
+            diasEl.textContent  = '0 días';
+            montoEl.textContent = '$0';
             return;
         }
         const monto = parseFloat(gid('DesayunoMontoDia').value) || 0;
         const dias  = desayunoDiasSeleccionados.size;
         const total = dias * monto;
-        resumenEl.innerHTML =
-            `<div class="d-flex justify-content-between align-items-baseline gap-2">`
-            + `<span><strong>${dias} mañana${dias !== 1 ? 's' : ''}</strong> × $${monto.toLocaleString('es-AR')}</span>`
-            + `<span class="fw-bold" style="white-space:nowrap;">$${total.toLocaleString('es-AR')}</span>`
-            + `</div>`;
+        diasEl.textContent  = `${dias} día${dias !== 1 ? 's' : ''}`;
+        montoEl.textContent = `$${total.toLocaleString('es-AR')}`;
     }
 
     function renderDiasDesayuno() {
@@ -1097,7 +1105,7 @@
             celda.innerHTML = `
                 <input type="checkbox" class="btn-check chk-desayuno-dia" id="${id}"
                        data-fecha="${fechaIso}" ${desayunoDiasSeleccionados.has(fechaIso) ? 'checked' : ''}>
-                <label class="btn btn-outline-warning btn-sm btn-dia-aire" for="${id}">${abrev} ${d}</label>
+                <label class="btn btn-sm chip-dia-desayuno" for="${id}">${abrev} ${d}</label>
             `;
             cont.appendChild(celda);
         });
@@ -1765,7 +1773,8 @@
                 habilitarCampo('PrecioPorDia');
                 gid('PrecioPorDia').value = precio;
                 const tempLabel = data.temporada ? ` — ${data.temporada}` : '';
-                gid('precio-hint').textContent = `Tarifa configurada: $${Number(precio).toLocaleString('es-AR', { maximumFractionDigits: 0 })}/día${tempLabel}`;
+                const sinDesayunoLabel = parcial ? ' sin desayuno' : '';
+                gid('precio-hint').textContent = `Tarifa configurada: $${Number(precio).toLocaleString('es-AR', { maximumFractionDigits: 0 })}/día${sinDesayunoLabel}${tempLabel}`;
                 setModoTotal(false);
                 actualizarNochesYTotal();
             } else {
@@ -1807,11 +1816,12 @@
 
         const activarParcial = opcion === 'parcial';
         gid('seccion-desayuno-parcial').classList.toggle('d-none', !activarParcial);
+        gid('precio-sin-desayuno-tag').classList.toggle('d-none', !activarParcial);
 
         if (!activarParcial) {
             desayunoDiasSeleccionados = new Set();
             gid('DesayunoMontoDia').value = '';
-            gid('resumen-desayuno').innerHTML = '';
+            actualizarResumenDesayuno();
         } else {
             renderDiasDesayuno();
         }
@@ -1828,16 +1838,6 @@
     gid('DesayunoMontoDia').addEventListener('input', function () {
         actualizarResumenDesayuno();
         actualizarTotalFinalUI();
-    });
-
-    gid('desayuno-dias-todas').addEventListener('click', function () {
-        generarMananasDesayuno().forEach(f => desayunoDiasSeleccionados.add(f));
-        renderDiasDesayuno();
-    });
-
-    gid('desayuno-dias-ninguna').addEventListener('click', function () {
-        desayunoDiasSeleccionados.clear();
-        renderDiasDesayuno();
     });
 
     gid('UsaAireAcondicionado').addEventListener('change', function () {
@@ -1906,7 +1906,8 @@
         if (cap && parseInt(this.value) > cap) this.value = cap;
         if (parseInt(this.value) < 1 && this.value !== '') this.value = 1;
         actualizarPrecioState();
-        gid('desayuno-personas-txt').textContent = `(${parseInt(this.value) || 0} personas)`;
+        const nPersonasDesayuno = parseInt(this.value) || 0;
+        gid('desayuno-personas-txt').textContent = `${nPersonasDesayuno} persona${nPersonasDesayuno !== 1 ? 's' : ''}`;
         clearTimeout(debouncePersonas);
         debouncePersonas = setTimeout(() => {
             gid('PrecioPorDia').value = '';
@@ -2051,7 +2052,9 @@
         gid('DesayunoParcial').value = opcionDesayunoInicial === 'parcial' ? 'true' : 'false';
         gid(`desayuno-opcion-${opcionDesayunoInicial}`).checked = true;
         gid('label-desayuno-opcion-parcial').classList.toggle('d-none', esGrupal);
-        gid('desayuno-personas-txt').textContent = `(${parseInt(gid('CantidadHuespedes').value) || 0} personas)`;
+        gid('precio-sin-desayuno-tag').classList.toggle('d-none', opcionDesayunoInicial !== 'parcial');
+        const nPersonasInit = parseInt(gid('CantidadHuespedes').value) || 0;
+        gid('desayuno-personas-txt').textContent = `${nPersonasInit} persona${nPersonasInit !== 1 ? 's' : ''}`;
 
         if (opcionDesayunoInicial === 'parcial') {
             preDesayunoDias.forEach(d => desayunoDiasSeleccionados.add(d.fecha));
