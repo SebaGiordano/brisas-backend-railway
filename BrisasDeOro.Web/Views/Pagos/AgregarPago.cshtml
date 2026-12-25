@@ -52,6 +52,21 @@
         }
         .resumen-totales-mobile .rt-fila + .rt-fila { margin-top: .4rem; }
         .resumen-totales-mobile .rt-fila .detalle-valor { white-space: nowrap; }
+        /* Etiquetas de los 3 totales principales: mismo tamaño que el nombre del titular de la
+           ficha de arriba (no uppercase/letter-spacing de .detalle-label, que las achicaba). */
+        .resumen-totales-mobile .rt-fila-estadia .detalle-label,
+        .resumen-totales-mobile .rt-fila-cobrado .detalle-label,
+        .resumen-totales-mobile .rt-fila-saldo .detalle-label {
+            text-transform: none;
+            letter-spacing: normal;
+            font-size: 1.1rem;
+            font-weight: 700;
+        }
+        .resumen-totales-mobile .rt-fila-estadia .detalle-label { color: #212529; }
+        .resumen-totales-mobile .rt-fila-estadia .detalle-valor,
+        .resumen-totales-mobile .rt-fila-cobrado .detalle-valor {
+            font-size: 1.1rem;
+        }
         .resumen-totales-mobile .rt-desglose { padding-left: .9rem; margin-top: .25rem; }
         .resumen-totales-mobile .rt-fila-desglose {
             display: flex; justify-content: space-between; align-items: flex-start; gap: .5rem;
@@ -172,7 +187,7 @@
 
             @* ── Totales (mobile): lista de pares, etiqueta a la izquierda y monto a la derecha ── *@
             <div class="col-12 resumen-totales-mobile d-md-none">
-                <div class="rt-fila">
+                <div class="rt-fila rt-fila-estadia">
                     <span class="detalle-label mb-0">Total estadía</span>
                     <span class="detalle-valor fw-bold">$@Formato.Numero(Model.MontoTotal)</span>
                 </div>
@@ -200,11 +215,11 @@
                     </div>
                 }
                 <hr class="my-2" />
-                <div class="rt-fila">
+                <div class="rt-fila rt-fila-cobrado">
                     <span class="detalle-label mb-0" style="color:#198754;font-weight:bold;">Total cobrado</span>
                     <span class="detalle-valor fw-bold text-success">$@Formato.Numero(Model.TotalCobrado)</span>
                 </div>
-                <div class="rt-fila">
+                <div class="rt-fila rt-fila-saldo">
                     <span class="detalle-label mb-0" style="color:#dc3545;font-weight:bold;">Saldo pendiente</span>
                     <span class="detalle-valor fw-bold @(Model.SaldoPendiente > 0 ? "saldo-deuda" : Model.SaldoPendiente < 0 ? "saldo-negativo" : "saldo-cero")" style="font-size:1.25rem;">
                         $@Formato.Numero(Model.SaldoPendiente)
