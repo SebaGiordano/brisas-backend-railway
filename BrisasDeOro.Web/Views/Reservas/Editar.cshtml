@@ -113,13 +113,13 @@
                 <label class="form-label fw-semibold d-block">¿Incluye desayuno?</label>
                 <div class="d-flex flex-wrap gap-2" role="group" id="selector-desayuno">
                     <input type="radio" class="btn-check" name="DesayunoOpcion" id="desayuno-opcion-con" value="con">
-                    <label class="btn opcion-desayuno" for="desayuno-opcion-con"><i class="bi bi-cup-hot me-1"></i>Con desayuno</label>
+                    <label class="btn opcion-desayuno" for="desayuno-opcion-con"><i class="bi bi-cup-hot me-1"></i><span class="d-none d-md-inline">Con desayuno</span><span class="d-md-none">Sí</span></label>
 
                     <input type="radio" class="btn-check" name="DesayunoOpcion" id="desayuno-opcion-sin" value="sin">
-                    <label class="btn opcion-desayuno" for="desayuno-opcion-sin"><i class="bi bi-slash-circle me-1"></i>Sin desayuno</label>
+                    <label class="btn opcion-desayuno" for="desayuno-opcion-sin"><i class="bi bi-slash-circle me-1"></i><span class="d-none d-md-inline">Sin desayuno</span><span class="d-md-none">No</span></label>
 
                     <input type="radio" class="btn-check" name="DesayunoOpcion" id="desayuno-opcion-parcial" value="parcial">
-                    <label class="btn opcion-desayuno" for="desayuno-opcion-parcial" id="label-desayuno-opcion-parcial"><i class="bi bi-circle-half me-1"></i>Desayuno parcial</label>
+                    <label class="btn opcion-desayuno" for="desayuno-opcion-parcial" id="label-desayuno-opcion-parcial"><i class="bi bi-circle-half me-1"></i><span class="d-none d-md-inline">Desayuno parcial</span><span class="d-md-none">Parcial</span></label>
                 </div>
                 <input asp-for="IncluyeDesayuno" type="hidden" id="IncluyeDesayuno" />
                 <input asp-for="DesayunoParcial" type="hidden" id="DesayunoParcial" />
@@ -135,7 +135,8 @@
                         <span class="input-group-text">$</span>
                         <input type="number" step="1" min="0" class="form-control" id="DesayunoMontoDia" placeholder="0" />
                     </div>
-                    <span class="text-muted" id="desayuno-personas-txt">0 personas</span>
+                    <span class="text-muted d-none d-md-inline" id="desayuno-personas-txt">0 personas</span>
+                    <span class="text-muted d-md-none" id="desayuno-personas-txt-mobile">0 pers.</span>
                 </div>
                 <div class="form-text d-none" id="desayuno-sin-tarifa-aviso">Sin tarifa de desayuno configurada — ingresá el monto manualmente.</div>
                 <hr class="my-3" style="border-color:#e6cf8f;" />
@@ -595,6 +596,7 @@
     .btn-check:checked + .opcion-desayuno::after { content: "\F26E"; font-family: "bootstrap-icons"; margin-left: .4rem; }
     .chip-dia-desayuno {
         border: 1px solid #e0b84c; background: #fff; color: #5c4400; border-radius: .4rem; font-weight: 500;
+        white-space: nowrap; width: auto;
     }
     .chip-dia-desayuno:hover { background: #fff8e1; }
     .btn-check:checked + .chip-dia-desayuno {
@@ -641,6 +643,26 @@
         /* Grilla de días de aire: 5 columnas iguales, sin espacio vacío a la derecha */
         .grilla-dias-aire { display: grid !important; grid-template-columns: repeat(5, 1fr); gap: .5rem; }
         .grilla-dias-aire .btn-dia-aire { width: 100%; padding-left: 0; padding-right: 0; }
+        /* Chips de desayuno parcial: NO usan la grilla de 5 columnas del aire (harían que el
+           chip se parta en dos renglones) — ancho automático, en fila, con wrap si no entran. */
+        #calendario-desayuno-dias.grilla-dias-aire { display: flex !important; flex-wrap: wrap !important; }
+        /* Selector "¿Incluye desayuno?": los tres botones en un solo renglón, textos cortos,
+           sin el ✓ (el fondo celeste y el borde ya marcan la selección). */
+        #selector-desayuno { flex-wrap: nowrap !important; gap: .4rem !important; }
+        #selector-desayuno .opcion-desayuno {
+            flex: 1 1 0 !important; min-width: 0 !important;
+            display: flex !important; align-items: center !important; justify-content: center !important;
+            padding-left: .3rem !important; padding-right: .3rem !important; white-space: nowrap !important;
+        }
+        #selector-desayuno .btn-check:checked + .opcion-desayuno::after { content: none !important; }
+        /* En grupal se oculta "Parcial" (clase d-none agregada por JS): que siga oculto pese al
+           display:flex !important de arriba, para que "Sí"/"No" se repartan 50/50. */
+        #selector-desayuno .opcion-desayuno.d-none { display: none !important; }
+        /* "Desayuno por día [$ monto] N pers." en un solo renglón */
+        #desayuno-monto-bloque { flex-wrap: nowrap !important; }
+        #desayuno-monto-bloque > label { white-space: nowrap !important; flex: 0 0 auto !important; }
+        #desayuno-monto-bloque .input-group { width: 110px !important; flex: 0 0 auto !important; }
+        #desayuno-personas-txt-mobile { white-space: nowrap !important; flex: 0 0 auto !important; }
     }
     #bloque-toggle-vinculo {
         display: flex !important; align-items: center !important;
@@ -1912,6 +1934,7 @@
         actualizarPrecioState();
         const nPersonasDesayuno = parseInt(this.value) || 0;
         gid('desayuno-personas-txt').textContent = `${nPersonasDesayuno} persona${nPersonasDesayuno !== 1 ? 's' : ''}`;
+        gid('desayuno-personas-txt-mobile').textContent = `${nPersonasDesayuno} pers.`;
         clearTimeout(debouncePersonas);
         debouncePersonas = setTimeout(() => {
             gid('PrecioPorDia').value = '';
@@ -2059,6 +2082,7 @@
         gid('precio-sin-desayuno-tag').classList.toggle('d-none', opcionDesayunoInicial !== 'parcial');
         const nPersonasInit = parseInt(gid('CantidadHuespedes').value) || 0;
         gid('desayuno-personas-txt').textContent = `${nPersonasInit} persona${nPersonasInit !== 1 ? 's' : ''}`;
+        gid('desayuno-personas-txt-mobile').textContent = `${nPersonasInit} pers.`;
 
         if (opcionDesayunoInicial === 'parcial') {
             preDesayunoDias.forEach(d => desayunoDiasSeleccionados.add(d.fecha));

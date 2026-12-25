@@ -478,12 +478,12 @@
   <tr><td class="text-muted">Egreso</td>     <td>${fmtFecha(res.fechaSalida)}</td></tr>
   <tr><td class="text-muted">Noches</td>     <td>${noches}</td></tr>
   <tr><td class="text-muted">Personas</td>   <td>${res.cantidadHuespedes}</td></tr>
-  <tr><td class="text-muted">Desayuno</td>   <td>${res.desayunoParcial ? `Parcial · ${res.diasDesayuno} de ${res.mananasPosibles} días` : (res.incluyeDesayuno ? 'Sí incluye' : 'No incluye')}</td></tr>
+  <tr><td class="text-muted">Desayuno</td>   <td${res.desayunoParcial ? ' style="color:#a15c00;font-weight:600;"' : ''}>${res.desayunoParcial ? `Parcial · ${res.diasDesayuno} de ${res.mananasPosibles} días` : (res.incluyeDesayuno ? 'Sí incluye' : 'No incluye')}</td></tr>
   ${res.precioPorDia != null ? `<tr><td class="text-muted">Tarifa por día${res.desayunoParcial ? ' (sin desayuno)' : ''}</td><td>${fmtPeso(res.precioPorDia)}</td></tr>` : ''}
   ${res.subtotalAire > 0 ? `<tr><td class="text-muted">Aire adicional</td><td>${fmtPeso(res.subtotalAire)}</td></tr>` : ''}
   ${res.subtotalDesayuno > 0 ? `<tr><td class="text-muted">Desayuno adicional</td><td>${fmtPeso(res.subtotalDesayuno)}</td></tr>` : ''}
   <tr><td class="text-muted">Total estadía</td>
-      <td>${fmtPeso(res.montoTotal)}</td></tr>
+      <td class="fw-bold">${fmtPeso(res.montoTotal)}</td></tr>
   <tr><td class="text-muted">Total cobrado</td>
       <td style="color:#198754;font-weight:bold;">${fmtPeso(res.totalCobrado)}</td></tr>
   <tr><td class="text-muted">Saldo pendiente</td>

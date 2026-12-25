@@ -113,6 +113,8 @@
         #info-reserva-row > div > div:last-child { border-bottom: none; }
         #info-reserva-row .detalle-label { flex: 0 0 auto; margin: 0 !important; text-align: left; }
         #info-reserva-row .detalle-valor { text-align: right; min-width: 0; overflow-wrap: anywhere; }
+        /* Chips de días del desayuno parcial: alineados a la derecha, debajo del texto "Parcial · N de M días" */
+        .chips-desayuno-dias { justify-content: flex-end; }
         /* Observaciones con texto: etiqueta arriba y recuadro a todo el ancho */
         #info-reserva-row > div > div.ir-obs-bloque { display: block; }
         #info-reserva-row > div > div.ir-obs-bloque .detalle-valor { text-align: left; margin-top: .35rem; }
@@ -142,8 +144,17 @@
             justify-content: space-between !important;
             align-items: center !important;
             gap: .75rem !important;
-            padding: .6rem .75rem !important;
+            padding: .6rem .5rem !important;
             border-radius: 4px !important;
+            /* El fondo de color vive en esta misma columna (no en un div interior), así que
+               el ancho tiene que achicarse y centrarse con margin en vez de con el padding de
+               columna de Bootstrap (que no mueve el borde del fondo) — mismo resultado visual
+               que el recuadro azul/gris, cuyo fondo sí vive en un div interior ya inset por ese padding. */
+            margin-left: .5rem !important;
+            margin-right: .5rem !important;
+            width: calc(100% - 1rem) !important;
+            max-width: calc(100% - 1rem) !important;
+            flex-basis: calc(100% - 1rem) !important;
         }
         #fechas-precios-row .fp-monto-destacado .detalle-label { margin-bottom: 0 !important; }
         #fechas-precios-row .fp-monto-destacado > .p-2.rounded {
@@ -161,7 +172,12 @@
         #fechas-precios-row .fp-monto-destacado.estado-pago-pagado     { background-color: #eafaf1 !important; border-left: 3px solid #198754 !important; }
         #fechas-precios-row .fp-monto-destacado.estado-pago-invitacion { background-color: #f3eefc !important; border-left: 3px solid #6f42c1 !important; }
         /* Fecha de registro: separador arriba y abajo, fondo suave, más aire interno */
-        #fila-fecha-registro { border-top: 1px solid #dee2e6 !important; border-bottom: 1px solid #dee2e6 !important; background-color: #f8f9fa !important; border-radius: 4px !important; padding: .6rem .75rem !important; }
+        #fechas-precios-row #fila-fecha-registro {
+            border-top: 1px solid #dee2e6 !important; border-bottom: 1px solid #dee2e6 !important;
+            background-color: #f8f9fa !important; border-radius: 4px !important; padding: .6rem .5rem !important;
+            margin-left: .5rem !important; margin-right: .5rem !important;
+            width: calc(100% - 1rem) !important; max-width: calc(100% - 1rem) !important; flex-basis: calc(100% - 1rem) !important;
+        }
         /* Botón "Agregar pago" del card header: contenido centrado */
         .btn-agregar-pago-card { display: flex !important; align-items: center !important; justify-content: center !important; }
         /* Tabla de pagos: cada columna toma el ancho de su contenido, separación pareja */
@@ -713,7 +729,7 @@ else
                                     @if (Model.DesayunoParcial)
                                     {
                                         <span class="fw-bold" style="color:#a15c00;"><i class="bi bi-circle-half me-1"></i>Parcial · @diasDesayunoTotal de @noches día@(noches != 1 ? "s" : "")</span>
-                                        <div class="d-flex flex-wrap gap-1 mt-1">
+                                        <div class="d-flex flex-wrap gap-1 mt-1 chips-desayuno-dias">
                                             @foreach (var d in Model.DesayunoDias.OrderBy(x => x.Fecha))
                                             {
                                                 <span class="chip-dia-detalle">@FmtManana(d.Fecha)</span>
