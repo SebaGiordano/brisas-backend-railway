@@ -185,6 +185,9 @@
         #fila-fecha-registro .detalle-label,
         #fila-fecha-registro .detalle-valor { margin-bottom: 0 !important; }
     }
+    @@media (min-width: 768px) {
+        #fp-saldo { flex: 0 0 100% !important; max-width: 100% !important; width: 100% !important; }
+    }
     @@media (min-width: 768px) and (max-width: 991.98px) {
         #datos-titular-grupal .col-md-2 {
             flex: 0 0 33.333% !important;
@@ -598,7 +601,7 @@ else
                     <div class="row g-0" id="info-reserva-row">
 
                         @* Sub-columna izquierda: Datos del titular *@
-                        <div class="col-5 pe-3 border-end info-col-titular">
+                        <div class="col-6 pe-3 border-end info-col-titular">
                             <div class="small fw-bold text-secondary text-uppercase mb-3 ir-full" style="letter-spacing:.05em">
                                 Datos del titular
                             </div>
@@ -656,7 +659,7 @@ else
                         </div>
 
                         @* Sub-columna derecha: Datos del alojamiento *@
-                        <div class="col-7 ps-3 pe-2 info-col-aloj">
+                        <div class="col-6 ps-3 pe-2 info-col-aloj">
                             <div id="titulo-datos-aloj" class="small fw-bold text-secondary text-uppercase mb-3 ir-full" style="letter-spacing:.05em">
                                 Datos del alojamiento
                             </div>

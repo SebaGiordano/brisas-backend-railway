@@ -37,7 +37,8 @@ public class PagosController : Controller
         var tienePagosPrevios = reserva.Pagos.Any();
         ViewBag.TienePagosPrevios = tienePagosPrevios;
 
-        var (tarifaPorDia, desayunoParcial) = await CalcularTarifaPorDiaAsync(reserva);
+        var (tarifaPorDia, desayunoParcial, subtotalAire, subtotalDesayuno, diasAire, diasDesayuno)
+            = await CalcularTarifaPorDiaAsync(reserva);
 
         var vm = new AgregarPagoViewModel
         {
@@ -53,6 +54,10 @@ public class PagosController : Controller
             SaldoPendiente    = saldoPendiente,
             TarifaPorDia      = tarifaPorDia,
             DesayunoParcial   = desayunoParcial,
+            SubtotalAire      = subtotalAire,
+            SubtotalDesayuno  = subtotalDesayuno,
+            DiasAire          = diasAire,
+            DiasDesayuno      = diasDesayuno,
             Monto             = saldoPendiente,
             // Reserva ya terminada (ej.: carga de temporadas anteriores): la fecha arranca vacía y hay que elegirla
             Fecha = reserva.FechaSalida.Date < DateTime.Today ? null : DateTime.Today,
@@ -176,17 +181,22 @@ public class PagosController : Controller
         vm.TotalCobrado      = totalCobrado;
         vm.SaldoPendiente    = reserva.MontoTotal - totalCobrado;
 
-        (vm.TarifaPorDia, vm.DesayunoParcial) = await CalcularTarifaPorDiaAsync(reserva);
+        (vm.TarifaPorDia, vm.DesayunoParcial, vm.SubtotalAire, vm.SubtotalDesayuno, vm.DiasAire, vm.DiasDesayuno)
+            = await CalcularTarifaPorDiaAsync(reserva);
     }
 
     // Mismo criterio que Details.cshtml y el PDF: tarifa por día = (MontoTotal − aire − desayuno) / noches
-    private async Task<(decimal? TarifaPorDia, bool DesayunoParcial)> CalcularTarifaPorDiaAsync(Reserva reserva)
+    private async Task<(decimal? TarifaPorDia, bool DesayunoParcial, decimal SubtotalAire, decimal SubtotalDesayuno, int DiasAire, int DiasDesayuno)>
+        CalcularTarifaPorDiaAsync(Reserva reserva)
     {
         var noches = (reserva.FechaSalida - reserva.FechaIngreso).Days;
 
         var cantAireDias = await _context.ReservaAireDias.CountAsync(a => a.ReservaId == reserva.Id);
         var subtotalAire = reserva.PrecioAireDiario.HasValue ? cantAireDias * reserva.PrecioAireDiario.Value : 0;
 
+        var cantDesayunoDias = reserva.DesayunoParcial
+            ? await _context.ReservaDesayunoDias.CountAsync(d => d.ReservaId == reserva.Id)
+            : 0;
         var subtotalDesayuno = reserva.DesayunoParcial
             ? await _context.ReservaDesayunoDias.Where(d => d.ReservaId == reserva.Id).SumAsync(d => d.MontoDia)
             : 0;
@@ -195,6 +205,6 @@ public class PagosController : Controller
             ? (decimal?)Math.Round((reserva.MontoTotal - subtotalAire - subtotalDesayuno) / noches, 0)
             : null;
 
-        return (tarifaPorDia, reserva.DesayunoParcial);
+        return (tarifaPorDia, reserva.DesayunoParcial, subtotalAire, subtotalDesayuno, cantAireDias, cantDesayunoDias);
     }
 }

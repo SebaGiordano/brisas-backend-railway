@@ -20,6 +20,10 @@
     #resumen-ficha { padding: .25rem 0 .5rem; }
     #resumen-ficha .ficha-titular { font-size: 1.1rem; font-weight: 700; overflow-wrap: anywhere; line-height: 1.3; }
     #resumen-ficha .ficha-linea { color: #495057; font-size: .92rem; margin-top: .2rem; overflow-wrap: anywhere; }
+    .desglose-total-estadia {
+        display: inline-grid; grid-template-columns: auto auto; column-gap: 1rem; row-gap: .1rem;
+        line-height: 1.35; white-space: nowrap;
+    }
     @@media (max-width: 767.98px) {
         /* Botón Ver detalle de reserva: ícono y texto centrados, font-size explícito */
         #header-pago #nav-bar-pago-mobile .btn-volver-detalle { display: flex !important; align-items: center !important; justify-content: center !important; font-size: 13px !important; }
@@ -41,19 +45,27 @@
         #botones-pago .btn-cal-pago { display: none !important; }
         /* Resumen — separador */
         #resumen-row > div:nth-child(7)  { order: 7;  flex: 0 0 100% !important; max-width: 100% !important; }
-        /* Resumen — totales: cada uno en su propio renglón, label izquierda · valor derecha */
-        #resumen-row > div:nth-child(8)  { order: 8;  flex: 0 0 100% !important; max-width: 100% !important; display: flex !important; justify-content: space-between !important; align-items: baseline !important; }
-        #resumen-row > div:nth-child(9)  { order: 9;  flex: 0 0 100% !important; max-width: 100% !important; display: flex !important; justify-content: space-between !important; align-items: baseline !important; }
-        #resumen-row > div:nth-child(10) { order: 10; flex: 0 0 100% !important; max-width: 100% !important; display: flex !important; justify-content: space-between !important; align-items: baseline !important; }
+        /* Resumen — totales: el contenedor ocupa toda la fila; cada total en su propio renglón, label izquierda · valor derecha */
+        #resumen-row > div:nth-child(8) { order: 8; flex: 0 0 100% !important; max-width: 100% !important; }
+        #resumen-row > div:nth-child(8) > .resumen-totales-item {
+            flex: 0 0 100% !important; max-width: 100% !important;
+            display: flex !important; flex-wrap: wrap !important; justify-content: space-between !important; align-items: baseline !important;
+        }
+        #resumen-row > div:nth-child(8) > .resumen-totales-item > .desglose-total-estadia { flex: 0 0 100% !important; }
         /* Sin quiebre de línea en etiquetas y valores */
         #resumen-row .detalle-label,
         #resumen-row .detalle-valor { white-space: nowrap !important; }
         /* Normalizar tamaño de totales en mobile */
-        #resumen-row > div:nth-child(8) .detalle-valor,
-        #resumen-row > div:nth-child(9) .detalle-valor,
-        #resumen-row > div:nth-child(10) .detalle-valor { font-size: 1rem !important; }
+        #resumen-row > div:nth-child(8) .resumen-totales-item .detalle-valor { font-size: 1rem !important; }
         /* Saldo pendiente: monto y leyenda alineados a la derecha */
-        #resumen-row > div:nth-child(10) .detalle-valor { text-align: right !important; }
+        #resumen-row > div:nth-child(8) .resumen-totales-item:last-child .detalle-valor { text-align: right !important; }
+        /* Desglose del total: si no entra en una línea, que baje de renglón dentro de su columna */
+        .desglose-total-estadia { white-space: normal !important; }
+    }
+    @@media (min-width: 768px) {
+        .resumen-totales { display: flex; justify-content: space-between; align-items: flex-start; gap: 2rem; }
+        .resumen-totales > .resumen-totales-item { flex: 0 0 auto !important; width: auto !important; max-width: none !important; }
+        .resumen-totales > .resumen-totales-item:last-child { text-align: right; }
     }
     /* Modales de esta pantalla: en mobile, alto según el contenido (anula la regla global de site.css) */
     @@media (max-width: 767.98px) {
@@ -107,7 +119,11 @@
                 @Model.NombreAlojamiento
                 @if (tarifaDia.HasValue)
                 {
-                    <text> · $@Formato.Numero(Math.Round(tarifaDia.Value, 0)) por día@(Model.DesayunoParcial ? " sin desayuno" : "")</text>
+                    <text> · $@Formato.Numero(Math.Round(tarifaDia.Value, 0)) por día</text>
+                    if (Model.DesayunoParcial)
+                    {
+                        <text> <strong>sin desayuno</strong></text>
+                    }
                 }
             </div>
             <div class="ficha-linea">
@@ -128,7 +144,7 @@
                 <div class="detalle-valor">@Model.FechaIngreso.ToString("dd/MM/yyyy")</div>
             </div>
             <div class="col-2">
-                <div class="detalle-label">Salida</div>
+                <div class="detalle-label">Egreso</div>
                 <div class="detalle-valor">@Model.FechaSalida.ToString("dd/MM/yyyy")</div>
                 <div class="text-muted small d-none d-md-block">(<strong>@noches noche@(noches != 1 ? "s" : "")</strong>)</div>
             </div>
@@ -143,7 +159,7 @@
                         <text>$@Formato.Numero(Math.Round(tarifaDia.Value, 0))</text>
                         if (Model.DesayunoParcial)
                         {
-                            <div class="small text-muted fw-normal">(sin desayuno)</div>
+                            <div class="small text-muted fw-normal">(<strong>sin desayuno</strong>)</div>
                         }
                     }
                     else
@@ -155,26 +171,46 @@
 
             <div class="col-12"><hr class="my-1" /></div>
 
-            <div class="col-4">
-                <div class="detalle-label">Total estadía</div>
-                <div class="detalle-valor fs-5 fw-semibold">$@Formato.Numero(Model.MontoTotal)</div>
-            </div>
-            <div class="col-4">
-                <div class="detalle-label" style="color:#198754;font-weight:bold;">Total cobrado</div>
-                <div class="detalle-valor fs-5 text-success fw-semibold">$@Formato.Numero(Model.TotalCobrado)</div>
-            </div>
-            <div class="col-4">
-                <div class="detalle-label" style="font-size:1.1rem;color:#dc3545;font-weight:bold;">Saldo pendiente</div>
-                <div class="detalle-valor @(Model.SaldoPendiente > 0 ? "saldo-deuda" : Model.SaldoPendiente < 0 ? "saldo-negativo" : "saldo-cero")" style="font-size:1.2rem;">
-                    $@Formato.Numero(Model.SaldoPendiente)
-                    @if (Model.SaldoPendiente == 0)
+            <div class="col-12 resumen-totales">
+                <div class="col-4 resumen-totales-item">
+                    <div class="detalle-label">Total estadía</div>
+                    <div class="detalle-valor fs-5 fw-semibold">$@Formato.Numero(Model.MontoTotal)</div>
+                    @if (Model.SubtotalAire > 0 || Model.SubtotalDesayuno > 0)
                     {
-                        <i class="bi bi-check-circle-fill fs-5 ms-1 text-success"></i>
+                        var subtotalAlojamiento = Model.MontoTotal - Model.SubtotalAire - Model.SubtotalDesayuno;
+                        <div class="small text-muted mt-1 desglose-total-estadia">
+                            <span>Alojamiento (@noches noche@(noches != 1 ? "s" : ""))</span>
+                            <span class="text-end">$@Formato.Numero(subtotalAlojamiento)</span>
+                            @if (Model.SubtotalAire > 0)
+                            {
+                                <span>+ Aire adicional (@Model.DiasAire día@(Model.DiasAire != 1 ? "s" : ""))</span>
+                                <span class="text-end">$@Formato.Numero(Model.SubtotalAire)</span>
+                            }
+                            @if (Model.SubtotalDesayuno > 0)
+                            {
+                                <span>+ Desayuno adicional (@Model.DiasDesayuno día@(Model.DiasDesayuno != 1 ? "s" : ""))</span>
+                                <span class="text-end">$@Formato.Numero(Model.SubtotalDesayuno)</span>
+                            }
+                        </div>
                     }
-                    @if (Model.SaldoPendiente < 0)
-                    {
-                        <span class="d-block small fw-normal mt-1" style="color:#000000 !important;">(A devolver al cliente)</span>
-                    }
+                </div>
+                <div class="col-4 resumen-totales-item">
+                    <div class="detalle-label" style="color:#198754;font-weight:bold;">Total cobrado</div>
+                    <div class="detalle-valor fs-5 text-success fw-semibold">$@Formato.Numero(Model.TotalCobrado)</div>
+                </div>
+                <div class="col-4 resumen-totales-item">
+                    <div class="detalle-label" style="font-size:1.1rem;color:#dc3545;font-weight:bold;">Saldo pendiente</div>
+                    <div class="detalle-valor @(Model.SaldoPendiente > 0 ? "saldo-deuda" : Model.SaldoPendiente < 0 ? "saldo-negativo" : "saldo-cero")" style="font-size:1.2rem;">
+                        $@Formato.Numero(Model.SaldoPendiente)
+                        @if (Model.SaldoPendiente == 0)
+                        {
+                            <i class="bi bi-check-circle-fill fs-5 ms-1 text-success"></i>
+                        }
+                        @if (Model.SaldoPendiente < 0)
+                        {
+                            <span class="d-block small fw-normal mt-1" style="color:#000000 !important;">(A devolver al cliente)</span>
+                        }
+                    </div>
                 </div>
             </div>
         </div>

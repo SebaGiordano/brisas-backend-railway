@@ -15,6 +15,10 @@ public class AgregarPagoViewModel
     public decimal SaldoPendiente   { get; set; }
     public decimal? TarifaPorDia    { get; set; }
     public bool DesayunoParcial     { get; set; }
+    public decimal SubtotalAire     { get; set; }
+    public decimal SubtotalDesayuno { get; set; }
+    public int DiasAire             { get; set; }
+    public int DiasDesayuno         { get; set; }
 
     // ── Origen de la navegación (calendario / saldos-pendientes / facturación),
     // para volver al mismo lugar después de registrar el pago ────────────────
