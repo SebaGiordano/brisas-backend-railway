@@ -275,8 +275,15 @@
     var subtotalAireGlobal    = Model.PrecioAireDiario.HasValue
         ? diasAireTotalGlobal * Model.PrecioAireDiario.Value : 0;
 
+    var diasDesayunoTotal     = Model.DesayunoParcial ? Model.DesayunoDias.Count : 0;
+    var subtotalDesayunoGlobal = Model.DesayunoParcial ? Model.DesayunoDias.Sum(d => d.MontoDia) : 0;
+    var montoDesayunoDia      = diasDesayunoTotal > 0 ? Model.DesayunoDias.First().MontoDia : 0;
+
+    string[] diasSemanaAbrevDetalle = { "Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb" };
+    string FmtManana(DateTime f) => $"{diasSemanaAbrevDetalle[(int)f.DayOfWeek]} {f.Day}";
+
     var tarifaDia = (!Model.EsInvitacion && noches > 0)
-        ? (decimal?)((Model.MontoTotal - subtotalAireGlobal) / noches) : null;
+        ? (decimal?)((Model.MontoTotal - subtotalAireGlobal - subtotalDesayunoGlobal) / noches) : null;
 
     var colTotalesIndividual = diasAireTotalGlobal > 0 ? "col-sm-4" : "col-sm-6";
     var colTotalesGrupal     = diasAireTotalGlobal > 0 ? "col-sm-4" : "col-sm-6 col-md-3";
@@ -671,7 +678,12 @@ else
                             <div class="mb-0 ir-full">
                                 <div class="detalle-label">¿Incluye desayuno?</div>
                                 <div class="detalle-valor">
-                                    @if (Model.IncluyeDesayuno)
+                                    @if (Model.DesayunoParcial)
+                                    {
+                                        <span class="fw-bold" style="color:#a15c00;"><i class="bi bi-circle-half me-1"></i>Parcial · @diasDesayunoTotal de @noches mañana@(noches != 1 ? "s" : "")</span>
+                                        <div class="small text-muted mt-1">@string.Join(", ", Model.DesayunoDias.Select(d => FmtManana(d.Fecha)))</div>
+                                    }
+                                    else if (Model.IncluyeDesayuno)
                                     { <span class="text-success fw-bold"><i class="bi bi-check-circle-fill me-1"></i>Sí</span> }
                                     else
                                     { <span class="fw-bold" style="color:#b02a37;"><i class="bi bi-x-circle-fill me-1"></i>No</span> }
@@ -720,19 +732,38 @@ else
                                 </div>
                             </div>
                         }
+                        @if (diasDesayunoTotal > 0)
+                        {
+                            <div class="col-sm-8 fp-aire">
+                                <div class="detalle-label" style="color:#a15c00;">Desayuno adicional</div>
+                                <div class="detalle-valor" style="color:#a15c00;">
+                                    @diasDesayunoTotal día@(diasDesayunoTotal != 1 ? "s" : "") × $@Formato.Numero(montoDesayunoDia) (@Model.CantidadHuespedes personas) = <strong>$@Formato.Numero(subtotalDesayunoGlobal)</strong>
+                                </div>
+                            </div>
+                        }
                         <div class="col-12"><hr class="my-1" /></div>
-                        @if (diasAireTotalGlobal > 0)
+                        @if (diasAireTotalGlobal > 0 || diasDesayunoTotal > 0)
                         {
                             <div class="col-12 fp-desglose">
                                 <div class="p-2 rounded" style="background-color:#f8f9fa;">
                                     <div class="desglose-subtotal">
                                         <span class="desglose-subtotal-label">Subtotal alojamiento:</span>
-                                        <span class="desglose-subtotal-monto">$@Formato.Numero(Model.MontoTotal - subtotalAireGlobal)</span>
+                                        <span class="desglose-subtotal-monto">$@Formato.Numero(Model.MontoTotal - subtotalAireGlobal - subtotalDesayunoGlobal)</span>
                                     </div>
-                                    <div class="desglose-subtotal">
-                                        <span class="desglose-subtotal-label">Subtotal aire acondicionado adicional:</span>
-                                        <span class="desglose-subtotal-monto">$@Formato.Numero(subtotalAireGlobal)</span>
-                                    </div>
+                                    @if (diasAireTotalGlobal > 0)
+                                    {
+                                        <div class="desglose-subtotal">
+                                            <span class="desglose-subtotal-label">Subtotal aire acondicionado adicional:</span>
+                                            <span class="desglose-subtotal-monto">$@Formato.Numero(subtotalAireGlobal)</span>
+                                        </div>
+                                    }
+                                    @if (diasDesayunoTotal > 0)
+                                    {
+                                        <div class="desglose-subtotal">
+                                            <span class="desglose-subtotal-label">Subtotal desayuno adicional:</span>
+                                            <span class="desglose-subtotal-monto">$@Formato.Numero(subtotalDesayunoGlobal)</span>
+                                        </div>
+                                    }
                                 </div>
                             </div>
                             <div class="col-12 fp-desglose">

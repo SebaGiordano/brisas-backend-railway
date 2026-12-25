@@ -25,6 +25,7 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
     public DbSet<Temporada>   Temporadas    => Set<Temporada>();
     public DbSet<ReservaAlojamiento> ReservaAlojamientos => Set<ReservaAlojamiento>();
     public DbSet<ReservaAireDia> ReservaAireDias => Set<ReservaAireDia>();
+    public DbSet<ReservaDesayunoDia> ReservaDesayunoDias => Set<ReservaDesayunoDia>();
     public DbSet<GrupoVinculado> GruposVinculados => Set<GrupoVinculado>();
     public DbSet<AjustePrecio>        AjustesPrecio        => Set<AjustePrecio>();
     public DbSet<AjustePrecioDetalle> AjustesPrecioDetalle => Set<AjustePrecioDetalle>();
@@ -108,6 +109,29 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
             // comentario en ese bloque): con Npgsql en modo legacy timestamp, la lectura
             // convierte automáticamente a hora local, corriendo la fecha un día hacia atrás
             // en Argentina. Este converter deshace esa conversión al leer.
+            e.Property(a => a.Fecha)
+             .HasColumnType("timestamp with time zone")
+             .HasConversion(FechaSinConversionLocal);
+        });
+
+        builder.Entity<ReservaDesayunoDia>(e =>
+        {
+            e.Property(a => a.MontoDia).HasPrecision(18, 2);
+
+            e.HasOne(a => a.Reserva)
+             .WithMany(r => r.DesayunoDias)
+             .HasForeignKey(a => a.ReservaId)
+             .OnDelete(DeleteBehavior.Cascade);
+
+            e.HasOne(a => a.Alojamiento)
+             .WithMany()
+             .HasForeignKey(a => a.AlojamientoId)
+             .OnDelete(DeleteBehavior.Restrict);
+
+            e.HasIndex(a => new { a.ReservaId, a.AlojamientoId, a.Fecha }).IsUnique();
+
+            // Mismo problema y misma solución que ReservaAireDia.Fecha (ver comentario
+            // en ese bloque): evita que la lectura corra la fecha un día hacia atrás.
             e.Property(a => a.Fecha)
              .HasColumnType("timestamp with time zone")
              .HasConversion(FechaSinConversionLocal);

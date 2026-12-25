@@ -182,6 +182,7 @@ public class ReservasController : Controller
         var reserva = await _context.Reservas
             .Include(r => r.Alojamiento)
             .Include(r => r.Pagos.OrderBy(p => p.Fecha))
+            .Include(r => r.DesayunoDias.OrderBy(d => d.Fecha))
             .Include(r => r.UnidadesGrupales)
                 .ThenInclude(u => u.Alojamiento)
             .Include(r => r.GrupoVinculado)
@@ -339,7 +340,18 @@ public class ReservasController : Controller
                 .CountAsync(a => a.ReservaId == id);
             subtotalAireGuardado = diasAireGuardados * reserva.PrecioAireDiario.Value;
         }
-        decimal montoAlojamiento = reserva.MontoTotal - subtotalAireGuardado;
+
+        // El desayuno parcial ya guardado también se descuenta del MontoTotal real,
+        // igual que el aire, para obtener el subtotal puro de alojamiento.
+        decimal subtotalDesayunoGuardado = 0;
+        if (reserva.DesayunoParcial)
+        {
+            subtotalDesayunoGuardado = await _context.ReservaDesayunoDias
+                .Where(d => d.ReservaId == id)
+                .SumAsync(d => d.MontoDia);
+        }
+
+        decimal montoAlojamiento = reserva.MontoTotal - subtotalAireGuardado - subtotalDesayunoGuardado;
 
         decimal precioPorDia = (noches > 0 && !reserva.EsInvitacion)
                                 ? Math.Round(montoAlojamiento / noches, 2)
@@ -352,6 +364,7 @@ public class ReservasController : Controller
             AlojamientoId          = reserva.AlojamientoId,
             CantidadHuespedes      = reserva.CantidadHuespedes,
             IncluyeDesayuno        = reserva.IncluyeDesayuno,
+            DesayunoParcial        = reserva.DesayunoParcial,
             FechaIngreso           = reserva.FechaIngreso,
             FechaSalida            = reserva.FechaSalida,
             PrecioPorDia           = precioPorDia,
@@ -388,6 +401,12 @@ public class ReservasController : Controller
             .ToListAsync();
         ViewBag.AireDiasJson = System.Text.Json.JsonSerializer.Serialize(aireDiasGuardados);
 
+        var desayunoDiasGuardados = await _context.ReservaDesayunoDias
+            .Where(d => d.ReservaId == id)
+            .Select(d => new { alojamientoId = d.AlojamientoId, fecha = d.Fecha.ToString("yyyy-MM-dd"), montoDia = d.MontoDia })
+            .ToListAsync();
+        ViewBag.DesayunoDiasJson = System.Text.Json.JsonSerializer.Serialize(desayunoDiasGuardados);
+
         if (reserva.GrupoVinculado != null)
         {
             var vinculadas = reserva.GrupoVinculado.Reservas
@@ -416,6 +435,9 @@ public class ReservasController : Controller
     [Authorize(Roles = "Administrador")]
     public async Task<IActionResult> Editar(EditarReservaViewModel model)
     {
+        // Desayuno parcial requiere incluir desayuno (defensa en servidor).
+        if (model.DesayunoParcial) model.IncluyeDesayuno = true;
+
         // ── Validaciones de negocio ───────────────────────────────────────────
         if (model.FechaIngreso.HasValue && model.FechaSalida.HasValue
             && model.FechaSalida.Value <= model.FechaIngreso.Value)
@@ -548,6 +570,7 @@ public class ReservasController : Controller
         }
 
         await SincronizarAireAcondicionado(reserva, model);
+        await SincronizarDesayunoParcial(reserva, model);
         await SincronizarVinculacion(reserva, model);
 
         await _context.SaveChangesAsync();
@@ -861,6 +884,9 @@ public class ReservasController : Controller
     [Authorize(Roles = "Administrador")]
     public async Task<IActionResult> Crear(ReservaViewModel model)
     {
+        // Desayuno parcial requiere incluir desayuno (defensa en servidor).
+        if (model.DesayunoParcial) model.IncluyeDesayuno = true;
+
         // TEMPORAL: validación "no anterior a hoy" removida para poder cargar reservas
         // históricas. Restaurar este bloque una vez finalizada la carga histórica.
         // if (model.FechaIngreso.HasValue && model.FechaIngreso.Value.Date < DateTime.Today)
@@ -955,6 +981,7 @@ public class ReservasController : Controller
 
         _context.Reservas.Add(reserva);
         await SincronizarAireAcondicionado(reserva, model);
+        await SincronizarDesayunoParcial(reserva, model);
         await SincronizarVinculacion(reserva, model);
         await _context.SaveChangesAsync();
 
@@ -1004,6 +1031,52 @@ public class ReservasController : Controller
                     Reserva       = reserva,
                     AlojamientoId = cabana.AlojamientoId,
                     Fecha         = fecha
+                });
+            }
+        }
+    }
+
+    // Reemplaza por completo las filas de ReservaDesayunoDias de la reserva según lo
+    // que vino del formulario: borra las existentes y crea una fila por cada
+    // (unidad, mañana) tildada, dentro del rango vigente de mañanas de desayuno
+    // (FechaIngreso + 1 día hasta FechaSalida inclusive — el día de llegada no se
+    // desayuna, el de salida sí; fechas fuera de ese rango se ignoran como respaldo).
+    private async Task SincronizarDesayunoParcial(Reserva reserva, ReservaViewModel model)
+    {
+        if (reserva.Id > 0)
+        {
+            var existentes = await _context.ReservaDesayunoDias
+                .Where(d => d.ReservaId == reserva.Id)
+                .ToListAsync();
+            _context.ReservaDesayunoDias.RemoveRange(existentes);
+        }
+
+        var totalFechas = model.DesayunoUnidades.Sum(u => u.Fechas.Count);
+        if (!model.IncluyeDesayuno || !model.DesayunoParcial || totalFechas == 0)
+        {
+            reserva.DesayunoParcial = false;
+            return;
+        }
+
+        reserva.DesayunoParcial = true;
+
+        var primeraManana = reserva.FechaIngreso.Date.AddDays(1);
+        var ultimaManana  = reserva.FechaSalida.Date;
+
+        foreach (var unidad in model.DesayunoUnidades)
+        {
+            var montoDia = reserva.EsInvitacion ? 0m : (unidad.MontoDia ?? 0m);
+
+            foreach (var fecha in unidad.Fechas.Select(f => f.Date).Distinct())
+            {
+                if (fecha < primeraManana || fecha > ultimaManana) continue;
+
+                _context.ReservaDesayunoDias.Add(new ReservaDesayunoDia
+                {
+                    Reserva       = reserva,
+                    AlojamientoId = unidad.AlojamientoId,
+                    Fecha         = fecha,
+                    MontoDia      = montoDia
                 });
             }
         }

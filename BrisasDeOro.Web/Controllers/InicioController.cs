@@ -31,6 +31,7 @@ public class InicioController : Controller
                      && r.FechaSalida  >= hoy.ToDateTime(TimeOnly.MinValue))
             .Include(r => r.Alojamiento)
             .Include(r => r.Pagos)
+            .Include(r => r.DesayunoDias)
             .Include(r => r.UnidadesGrupales)
                 .ThenInclude(u => u.Alojamiento)
             .ToListAsync();
@@ -107,26 +108,73 @@ public class InicioController : Controller
         // Plazas de estadías de invitación activas hoy (no se suman al total comercial; se informan aparte)
         var plazasInvitacion = activasHoy.Where(r => r.EsInvitacion).Sum(r => r.CantidadHuespedes);
 
-        // ── Comensales desayuno hoy ───────────────────────────────────────────
-        // FI < hoy: excluye quien ingresa hoy (no desayuna el día de llegada)
-        // FS >= hoy: incluye quien hace checkout hoy (desayuna antes de irse)
-        var comensalesHoy = reservas
-            .Where(r => FI(r) < hoy && FS(r) >= hoy && r.IncluyeDesayuno)
-            .Sum(r => r.CantidadHuespedes);
+        // ── Desayuno parcial: mañanas tildadas por (reserva, unidad) ──────────
+        var desayunoDiasRaw = reservas
+            .Where(r => r.DesayunoParcial)
+            .SelectMany(r => r.DesayunoDias.Select(d =>
+                (ReservaId: r.Id, d.AlojamientoId, Dia: DateOnly.FromDateTime(d.Fecha))))
+            .ToList();
 
-        // ── Comensales desayuno mañana ────────────────────────────────────────
-        // FI < mañana: excluye quien ingresa ese día (no desayuna el día de llegada)
-        // FS >= mañana: incluye quien hace checkout ese día (desayuna antes de irse)
-        var comensales = reservas
-            .Where(r => FI(r) < manana && FS(r) >= manana && r.IncluyeDesayuno)
-            .Sum(r => r.CantidadHuespedes);
+        var diasDesayuno = desayunoDiasRaw.ToHashSet();
 
-        var comensalesInvHoy = reservas
-            .Where(r => FI(r) < hoy && FS(r) >= hoy && r.IncluyeDesayuno && r.EsInvitacion)
-            .Sum(r => r.CantidadHuespedes);
-        var comensalesInvManana = reservas
-            .Where(r => FI(r) < manana && FS(r) >= manana && r.IncluyeDesayuno && r.EsInvitacion)
-            .Sum(r => r.CantidadHuespedes);
+        var mananasPorUnidad = desayunoDiasRaw
+            .GroupBy(x => (x.ReservaId, x.AlojamientoId))
+            .ToDictionary(g => g.Key, g => g.Select(x => x.Dia).OrderBy(d => d).ToList());
+
+        // Una unidad desayuna ese día si la reserva incluye desayuno, el día cae dentro
+        // de la estadía (FI < dia <= FS) y, si es "parcial", esa mañana fue tildada para
+        // esa unidad puntual. Sin "parcial", todas las mañanas de la estadía cuentan,
+        // igual que siempre.
+        bool Desayuna(Reserva r, int alojamientoId, DateOnly dia) =>
+            r.IncluyeDesayuno && FI(r) < dia && FS(r) >= dia &&
+            (!r.DesayunoParcial || diasDesayuno.Contains((r.Id, alojamientoId, dia)));
+
+        (bool primero, bool ultimo) CalcularPrimeroUltimo(Reserva r, int alojamientoId, DateOnly dia)
+        {
+            if (!r.DesayunoParcial)
+            {
+                var p = dia == FI(r).AddDays(1);
+                var u = dia == FS(r) && !p;
+                return (p, u);
+            }
+            if (!mananasPorUnidad.TryGetValue((r.Id, alojamientoId), out var mananas) || mananas.Count == 0)
+                return (false, false);
+            var primeroParcial = dia == mananas[0];
+            var ultimoParcial  = dia == mananas[^1] && !primeroParcial;
+            return (primeroParcial, ultimoParcial);
+        }
+
+        // Suma de comensales de un día dado, unidad por unidad (una reserva grupal
+        // puede tener unidades que desayunan y otras que no, aunque en esta etapa
+        // ninguna grupal puede ser "parcial").
+        int ComensalesDia(DateOnly dia, bool soloInvitacion)
+        {
+            var total = 0;
+            foreach (var r in reservas)
+            {
+                if (soloInvitacion && !r.EsInvitacion) continue;
+                if (!r.IncluyeDesayuno) continue;
+
+                if (r.EsGrupal && r.UnidadesGrupales.Count > 0)
+                {
+                    foreach (var u in r.UnidadesGrupales)
+                        if (Desayuna(r, u.AlojamientoId, dia)) total += u.CantidadHuespedes;
+                }
+                else if (Desayuna(r, r.AlojamientoId, dia))
+                {
+                    total += r.CantidadHuespedes;
+                }
+            }
+            return total;
+        }
+
+        // ── Comensales desayuno hoy / mañana ──────────────────────────────────
+        // FI < día: excluye quien ingresa ese día (no desayuna el día de llegada)
+        // FS >= día: incluye quien hace checkout ese día (desayuna antes de irse)
+        var comensalesHoy    = ComensalesDia(hoy, soloInvitacion: false);
+        var comensales       = ComensalesDia(manana, soloInvitacion: false);
+        var comensalesInvHoy = ComensalesDia(hoy, soloInvitacion: true);
+        var comensalesInvManana = ComensalesDia(manana, soloInvitacion: true);
 
         // ── Detalle de desayunos por unidad ──────────────────────────────────
         // Mismo orden que el Calendario: habitaciones, aparts, cabañas, casa.
@@ -140,15 +188,15 @@ public class InicioController : Controller
         {
             var items = new List<DesayunoItem>();
 
-            foreach (var r in reservas.Where(r => FI(r) < dia && FS(r) >= dia && r.IncluyeDesayuno))
+            foreach (var r in reservas.Where(r => r.IncluyeDesayuno && FI(r) < dia && FS(r) >= dia))
             {
-                var primero = dia == FI(r).AddDays(1);
-                var ultimo  = dia == FS(r) && !primero;
-
                 if (r.EsGrupal && r.UnidadesGrupales.Count > 0)
                 {
                     foreach (var u in r.UnidadesGrupales)
                     {
+                        if (!Desayuna(r, u.AlojamientoId, dia)) continue;
+                        var (primero, ultimo) = CalcularPrimeroUltimo(r, u.AlojamientoId, dia);
+
                         items.Add(new DesayunoItem
                         {
                             ReservaId     = r.Id,
@@ -161,8 +209,10 @@ public class InicioController : Controller
                         });
                     }
                 }
-                else
+                else if (Desayuna(r, r.AlojamientoId, dia))
                 {
+                    var (primero, ultimo) = CalcularPrimeroUltimo(r, r.AlojamientoId, dia);
+
                     items.Add(new DesayunoItem
                     {
                         ReservaId     = r.Id,

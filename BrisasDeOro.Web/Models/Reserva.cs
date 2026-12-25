@@ -22,6 +22,10 @@ public class Reserva
     public EstadoReserva Estado { get; set; } = EstadoReserva.Confirmada;
     public bool EsInvitacion { get; set; } = false;
     public bool IncluyeDesayuno { get; set; } = false;
+
+    // Desayuno parcial: solo las mañanas de ReservaDesayunoDias. Requiere IncluyeDesayuno = true.
+    public bool DesayunoParcial { get; set; } = false;
+    public List<ReservaDesayunoDia> DesayunoDias { get; set; } = new();
     public int CantidadHuespedes { get; set; }
     public string? CanalOrigen { get; set; }
     public string? Observaciones { get; set; }

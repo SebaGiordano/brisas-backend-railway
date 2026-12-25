@@ -283,6 +283,9 @@ namespace BrisasDeOro.Web.Data.MigrationsPostgres
                     b.Property<int>("CantidadHuespedes")
                         .HasColumnType("integer");
 
+                    b.Property<bool>("DesayunoParcial")
+                        .HasColumnType("boolean");
+
                     b.Property<bool>("EsGrupal")
                         .HasColumnType("boolean");
 
@@ -388,6 +391,37 @@ namespace BrisasDeOro.Web.Data.MigrationsPostgres
                     b.HasIndex("ReservaId");
 
                     b.ToTable("ReservaAlojamientos");
+                });
+
+            modelBuilder.Entity("BrisasDeOro.Web.Models.ReservaDesayunoDia", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("AlojamientoId")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("Fecha")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<decimal>("MontoDia")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
+
+                    b.Property<int>("ReservaId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AlojamientoId");
+
+                    b.HasIndex("ReservaId", "AlojamientoId", "Fecha")
+                        .IsUnique();
+
+                    b.ToTable("ReservaDesayunoDias");
                 });
 
             modelBuilder.Entity("BrisasDeOro.Web.Models.Tarifa", b =>
@@ -702,6 +736,25 @@ namespace BrisasDeOro.Web.Data.MigrationsPostgres
                     b.Navigation("Reserva");
                 });
 
+            modelBuilder.Entity("BrisasDeOro.Web.Models.ReservaDesayunoDia", b =>
+                {
+                    b.HasOne("BrisasDeOro.Web.Models.Alojamiento", "Alojamiento")
+                        .WithMany()
+                        .HasForeignKey("AlojamientoId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("BrisasDeOro.Web.Models.Reserva", "Reserva")
+                        .WithMany("DesayunoDias")
+                        .HasForeignKey("ReservaId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Alojamiento");
+
+                    b.Navigation("Reserva");
+                });
+
             modelBuilder.Entity("BrisasDeOro.Web.Models.Tarifa", b =>
                 {
                     b.HasOne("BrisasDeOro.Web.Models.Alojamiento", "Alojamiento")
@@ -784,6 +837,8 @@ namespace BrisasDeOro.Web.Data.MigrationsPostgres
 
             modelBuilder.Entity("BrisasDeOro.Web.Models.Reserva", b =>
                 {
+                    b.Navigation("DesayunoDias");
+
                     b.Navigation("Pagos");
 
                     b.Navigation("UnidadesGrupales");

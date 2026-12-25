@@ -21,6 +21,12 @@ public class ReservaViewModel
     [Display(Name = "¿Incluye desayuno?")]
     public bool IncluyeDesayuno { get; set; } = true;
 
+    [Display(Name = "¿Desayuno parcial?")]
+    public bool DesayunoParcial { get; set; } = false;
+
+    // Mañanas de desayuno tildadas por unidad, enviadas desde el formulario.
+    public List<DesayunoUnidadInputModel> DesayunoUnidades { get; set; } = new();
+
     [Required(ErrorMessage = "La fecha de ingreso es obligatoria.")]
     [DataType(DataType.Date)]
     [Display(Name = "Fecha de ingreso")]
@@ -90,6 +96,13 @@ public class UnidadGrupalViewModel
 public class AireCabanaInputModel
 {
     public int AlojamientoId { get; set; }
+    public List<DateTime> Fechas { get; set; } = new();
+}
+
+public class DesayunoUnidadInputModel
+{
+    public int AlojamientoId { get; set; }
+    public decimal? MontoDia { get; set; }
     public List<DateTime> Fechas { get; set; } = new();
 }
 
