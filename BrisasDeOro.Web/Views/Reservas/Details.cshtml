@@ -791,7 +791,7 @@ else
                                 @if (diasDesayunoTotal > 0)
                                 {
                                     <div class="detalle-valor" style="color:#a15c00;">
-                                        <strong>Desayuno:</strong> <strong>@diasDesayunoTotal día@(diasDesayunoTotal != 1 ? "s" : "")</strong> × $@Formato.Numero(montoDesayunoDia) (@Model.CantidadHuespedes personas) = <strong>$@Formato.Numero(subtotalDesayunoGlobal)</strong>
+                                        <strong>Desayuno:</strong> <strong>@diasDesayunoTotal día@(diasDesayunoTotal != 1 ? "s" : "")</strong> × $@Formato.Numero(montoDesayunoDia) (@Model.CantidadHuespedes <span class="d-none d-md-inline">personas</span><span class="d-md-none">pers.</span>) = <strong>$@Formato.Numero(subtotalDesayunoGlobal)</strong>
                                     </div>
                                 }
                             </div>

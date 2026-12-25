@@ -116,12 +116,12 @@
                     <text> · $@Formato.Numero(Math.Round(tarifaDia.Value, 0)) por día</text>
                     if (Model.DesayunoParcial)
                     {
-                        <text> <strong>sin desayuno</strong></text>
+                        <text> <strong>(sin desayuno)</strong></text>
                     }
                 }
             </div>
             <div class="ficha-linea">
-                @Model.FechaIngreso.ToString("dd/MM/yyyy") → @Model.FechaSalida.ToString("dd/MM/yyyy") · @noches noche@(noches != 1 ? "s" : "")
+                @Model.FechaIngreso.ToString("dd/MM/yyyy") → @Model.FechaSalida.ToString("dd/MM/yyyy") <strong>(@noches noche@(noches != 1 ? "s" : ""))</strong>
             </div>
         </div>
         <div id="resumen-row" class="row gx-2 gy-1">

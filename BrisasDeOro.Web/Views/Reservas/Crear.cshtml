@@ -136,7 +136,7 @@
                         <input type="number" step="1" min="0" class="form-control" id="DesayunoMontoDia" placeholder="0" />
                     </div>
                     <span class="text-muted d-none d-md-inline" id="desayuno-personas-txt">0 personas</span>
-                    <span class="text-muted d-md-none" id="desayuno-personas-txt-mobile">0 pers.</span>
+                    <span class="text-muted d-md-none" id="desayuno-personas-txt-mobile">(0 pers.)</span>
                 </div>
                 <div class="form-text d-none" id="desayuno-sin-tarifa-aviso">Sin tarifa de desayuno configurada — ingresá el monto manualmente.</div>
                 <hr class="my-3" style="border-color:#e6cf8f;" />
@@ -579,9 +579,16 @@
         /* Grilla de días de aire: 5 columnas iguales, sin espacio vacío a la derecha */
         .grilla-dias-aire { display: grid !important; grid-template-columns: repeat(5, 1fr); gap: .5rem; }
         .grilla-dias-aire .btn-dia-aire { width: 100%; padding-left: 0; padding-right: 0; }
-        /* Chips de desayuno parcial: NO usan la grilla de 5 columnas del aire (harían que el
-           chip se parta en dos renglones) — ancho automático, en fila, con wrap si no entran. */
-        #calendario-desayuno-dias.grilla-dias-aire { display: flex !important; flex-wrap: wrap !important; }
+        /* Chips de desayuno parcial: NO usan la grilla de 5 columnas del aire — grilla propia
+           de 4 columnas iguales (el día 5 baja a la fila siguiente), chip centrado y compacto. */
+        #calendario-desayuno-dias.grilla-dias-aire {
+            display: grid !important; grid-template-columns: repeat(4, minmax(0, 1fr)) !important; gap: 6px !important;
+        }
+        .chip-dia-desayuno {
+            display: flex !important; align-items: center !important; justify-content: center !important;
+            white-space: nowrap !important; line-height: 1.2 !important;
+            font-size: .9rem !important; padding: .25rem .3rem !important;
+        }
         /* Selector "¿Incluye desayuno?": los tres botones en un solo renglón, textos cortos,
            sin el ✓ (el fondo celeste y el borde ya marcan la selección). */
         #selector-desayuno { flex-wrap: nowrap !important; gap: .4rem !important; }
@@ -1912,7 +1919,7 @@
         actualizarPrecioState();
         const nPersonasDesayuno = parseInt(this.value) || 0;
         gid('desayuno-personas-txt').textContent = `${nPersonasDesayuno} persona${nPersonasDesayuno !== 1 ? 's' : ''}`;
-        gid('desayuno-personas-txt-mobile').textContent = `${nPersonasDesayuno} pers.`;
+        gid('desayuno-personas-txt-mobile').textContent = `(${nPersonasDesayuno} pers.)`;
         clearTimeout(_debPrecio);
         _debPrecio = setTimeout(() => {
             gid('precio-hint').textContent = 'Buscando tarifa…';

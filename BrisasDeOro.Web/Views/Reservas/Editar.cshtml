@@ -136,7 +136,7 @@
                         <input type="number" step="1" min="0" class="form-control" id="DesayunoMontoDia" placeholder="0" />
                     </div>
                     <span class="text-muted d-none d-md-inline" id="desayuno-personas-txt">0 personas</span>
-                    <span class="text-muted d-md-none" id="desayuno-personas-txt-mobile">0 pers.</span>
+                    <span class="text-muted d-md-none" id="desayuno-personas-txt-mobile">(0 pers.)</span>
                 </div>
                 <div class="form-text d-none" id="desayuno-sin-tarifa-aviso">Sin tarifa de desayuno configurada — ingresá el monto manualmente.</div>
                 <hr class="my-3" style="border-color:#e6cf8f;" />
@@ -1934,7 +1934,7 @@
         actualizarPrecioState();
         const nPersonasDesayuno = parseInt(this.value) || 0;
         gid('desayuno-personas-txt').textContent = `${nPersonasDesayuno} persona${nPersonasDesayuno !== 1 ? 's' : ''}`;
-        gid('desayuno-personas-txt-mobile').textContent = `${nPersonasDesayuno} pers.`;
+        gid('desayuno-personas-txt-mobile').textContent = `(${nPersonasDesayuno} pers.)`;
         clearTimeout(debouncePersonas);
         debouncePersonas = setTimeout(() => {
             gid('PrecioPorDia').value = '';
@@ -2082,7 +2082,7 @@
         gid('precio-sin-desayuno-tag').classList.toggle('d-none', opcionDesayunoInicial !== 'parcial');
         const nPersonasInit = parseInt(gid('CantidadHuespedes').value) || 0;
         gid('desayuno-personas-txt').textContent = `${nPersonasInit} persona${nPersonasInit !== 1 ? 's' : ''}`;
-        gid('desayuno-personas-txt-mobile').textContent = `${nPersonasInit} pers.`;
+        gid('desayuno-personas-txt-mobile').textContent = `(${nPersonasInit} pers.)`;
 
         if (opcionDesayunoInicial === 'parcial') {
             preDesayunoDias.forEach(d => desayunoDiasSeleccionados.add(d.fecha));
