@@ -62,11 +62,6 @@
         /* Desglose del total: si no entra en una línea, que baje de renglón dentro de su columna */
         .desglose-total-estadia { white-space: normal !important; }
     }
-    @@media (min-width: 768px) {
-        .resumen-totales { display: flex; justify-content: space-between; align-items: flex-start; gap: 2rem; }
-        .resumen-totales > .resumen-totales-item { flex: 0 0 auto !important; width: auto !important; max-width: none !important; }
-        .resumen-totales > .resumen-totales-item:last-child { text-align: right; }
-    }
     /* Modales de esta pantalla: en mobile, alto según el contenido (anula la regla global de site.css) */
     @@media (max-width: 767.98px) {
         #modal-confirmar-pago .modal-content,
@@ -171,13 +166,18 @@
 
             <div class="col-12"><hr class="my-1" /></div>
 
-            <div class="col-12 resumen-totales">
+            @{
+                var huboAdicionales = Model.SubtotalAire > 0 || Model.SubtotalDesayuno > 0;
+                var subtotalAlojamiento = Model.MontoTotal - Model.SubtotalAire - Model.SubtotalDesayuno;
+            }
+
+            @* ── Totales (mobile): cada uno en su propio renglón ── *@
+            <div class="col-12 resumen-totales d-md-none">
                 <div class="col-4 resumen-totales-item">
                     <div class="detalle-label">Total estadía</div>
                     <div class="detalle-valor fs-5 fw-semibold">$@Formato.Numero(Model.MontoTotal)</div>
-                    @if (Model.SubtotalAire > 0 || Model.SubtotalDesayuno > 0)
+                    @if (huboAdicionales)
                     {
-                        var subtotalAlojamiento = Model.MontoTotal - Model.SubtotalAire - Model.SubtotalDesayuno;
                         <div class="small text-muted mt-1 desglose-total-estadia">
                             <span>Alojamiento (@noches noche@(noches != 1 ? "s" : ""))</span>
                             <span class="text-end">$@Formato.Numero(subtotalAlojamiento)</span>
@@ -211,6 +211,52 @@
                             <span class="d-block small fw-normal mt-1" style="color:#000000 !important;">(A devolver al cliente)</span>
                         }
                     </div>
+                </div>
+            </div>
+
+            @* ── Totales (escritorio): Total estadía a la izquierda (bajo Titular), Saldo pendiente
+                 bajo Tarifa por día, Total cobrado centrado en el espacio libre entre ambos ── *@
+            <div class="col-10 d-none d-md-flex align-items-start">
+                <div class="flex-shrink-0">
+                    <div class="detalle-label">Total estadía</div>
+                    <div class="detalle-valor fs-5 fw-semibold">$@Formato.Numero(Model.MontoTotal)</div>
+                    @if (huboAdicionales)
+                    {
+                        <div class="small text-muted mt-1 desglose-total-estadia">
+                            <span>Alojamiento (@noches noche@(noches != 1 ? "s" : ""))</span>
+                            <span class="text-end">$@Formato.Numero(subtotalAlojamiento)</span>
+                            @if (Model.SubtotalAire > 0)
+                            {
+                                <span>+ Aire adicional (@Model.DiasAire día@(Model.DiasAire != 1 ? "s" : ""))</span>
+                                <span class="text-end">$@Formato.Numero(Model.SubtotalAire)</span>
+                            }
+                            @if (Model.SubtotalDesayuno > 0)
+                            {
+                                <span>+ Desayuno adicional (@Model.DiasDesayuno día@(Model.DiasDesayuno != 1 ? "s" : ""))</span>
+                                <span class="text-end">$@Formato.Numero(Model.SubtotalDesayuno)</span>
+                            }
+                        </div>
+                    }
+                </div>
+                <div class="flex-grow-1 d-flex justify-content-center">
+                    <div>
+                        <div class="detalle-label" style="color:#198754;font-weight:bold;">Total cobrado</div>
+                        <div class="detalle-valor fs-5 text-success fw-semibold">$@Formato.Numero(Model.TotalCobrado)</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-2 d-none d-md-block">
+                <div class="detalle-label" style="font-size:1.1rem;color:#dc3545;font-weight:bold;">Saldo pendiente</div>
+                <div class="detalle-valor fw-bold @(Model.SaldoPendiente > 0 ? "saldo-deuda" : Model.SaldoPendiente < 0 ? "saldo-negativo" : "saldo-cero")" style="font-size:1.35rem;">
+                    $@Formato.Numero(Model.SaldoPendiente)
+                    @if (Model.SaldoPendiente == 0)
+                    {
+                        <i class="bi bi-check-circle-fill fs-5 ms-1 text-success"></i>
+                    }
+                    @if (Model.SaldoPendiente < 0)
+                    {
+                        <span class="d-block small fw-normal mt-1" style="color:#000000 !important;">(A devolver al cliente)</span>
+                    }
                 </div>
             </div>
         </div>
