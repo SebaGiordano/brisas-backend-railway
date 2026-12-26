@@ -127,22 +127,27 @@
 
             <div id="seccion-desayuno-parcial" class="d-none border rounded p-3 mb-3" style="background-color:#fdf6e3; border-color:#f0dca0 !important;">
                 <div class="fw-bold mb-2"><i class="bi bi-cup-hot me-1"></i>Desayuno parcial</div>
-                <div class="small text-muted mb-2">Marcá los días en que desayunan.</div>
-                <div id="calendario-desayuno-dias" class="d-flex flex-wrap gap-2 grilla-dias-aire"></div>
-                <div class="mt-3 d-flex flex-wrap align-items-center gap-2" id="desayuno-monto-bloque">
-                    <label for="DesayunoMontoDia" class="mb-0 fw-semibold">Desayuno por día</label>
-                    <div class="input-group" style="width:160px;">
-                        <span class="input-group-text">$</span>
-                        <input type="number" step="1" min="0" class="form-control" id="DesayunoMontoDia" placeholder="0" />
-                    </div>
-                    <span class="text-muted d-none d-md-inline" id="desayuno-personas-txt">(0 personas)</span>
-                    <span class="text-muted d-md-none" id="desayuno-personas-txt-mobile">(0 pers.)</span>
+                <div id="desayuno-sin-fechas-aviso" class="d-none small" style="color:#a15c00;">
+                    <i class="bi bi-exclamation-circle me-1"></i>Primero seleccioná las fechas de ingreso y egreso para poder marcar los días.
                 </div>
-                <div class="form-text d-none" id="desayuno-sin-tarifa-aviso">Sin tarifa de desayuno configurada — ingresá el monto manualmente.</div>
-                <hr class="my-3" style="border-color:#e6cf8f;" />
-                <div class="d-flex justify-content-between align-items-center" id="resumen-desayuno">
-                    <span class="fw-semibold">Subtotal desayuno (<strong id="resumen-desayuno-dias">0 días</strong>)</span>
-                    <strong id="resumen-desayuno-monto">$0</strong>
+                <div id="desayuno-contenido-normal">
+                    <div class="small text-muted mb-2">Marcá los días en que desayunan.</div>
+                    <div id="calendario-desayuno-dias" class="d-flex flex-wrap gap-2 grilla-dias-aire"></div>
+                    <div class="mt-3 d-flex flex-wrap align-items-center gap-2" id="desayuno-monto-bloque">
+                        <label for="DesayunoMontoDia" class="mb-0 fw-semibold">Desayuno por día</label>
+                        <div class="input-group" style="width:160px;">
+                            <span class="input-group-text">$</span>
+                            <input type="number" step="1" min="0" class="form-control" id="DesayunoMontoDia" placeholder="0" />
+                        </div>
+                        <span class="text-muted d-none d-md-inline" id="desayuno-personas-txt">(0 personas)</span>
+                        <span class="text-muted d-md-none" id="desayuno-personas-txt-mobile">(0 pers.)</span>
+                    </div>
+                    <div class="form-text d-none" id="desayuno-sin-tarifa-aviso">Sin tarifa de desayuno configurada — ingresá el monto manualmente.</div>
+                    <hr class="my-3" style="border-color:#e6cf8f;" />
+                    <div class="d-flex justify-content-between align-items-center" id="resumen-desayuno">
+                        <span class="fw-semibold">Subtotal desayuno (<strong id="resumen-desayuno-dias">0 días</strong>)</span>
+                        <strong id="resumen-desayuno-monto">$0</strong>
+                    </div>
                 </div>
             </div>
             <hr class="my-3" />
@@ -1129,18 +1134,19 @@
         const cont = gid('calendario-desayuno-dias');
         if (!desayunoParcialActivo()) return;
 
-        const mananas    = generarMananasDesayuno();
-        const setMananas = new Set(mananas);
-        desayunoDiasSeleccionados = new Set([...desayunoDiasSeleccionados].filter(f => setMananas.has(f)));
-
-        cont.innerHTML = '';
-        if (mananas.length === 0) {
-            cont.innerHTML = '<p class="text-muted small mb-0" style="grid-column:1 / -1;">Seleccioná las fechas de ingreso y egreso primero.</p>';
-            actualizarResumenDesayuno();
+        const mananas = generarMananasDesayuno();
+        const sinFechas = mananas.length === 0;
+        gid('desayuno-sin-fechas-aviso').classList.toggle('d-none', !sinFechas);
+        gid('desayuno-contenido-normal').classList.toggle('d-none', sinFechas);
+        if (sinFechas) {
             actualizarTotalFinalUI();
             return;
         }
 
+        const setMananas = new Set(mananas);
+        desayunoDiasSeleccionados = new Set([...desayunoDiasSeleccionados].filter(f => setMananas.has(f)));
+
+        cont.innerHTML = '';
         mananas.forEach(fechaIso => {
             const id = `desayuno-dia-${fechaIso}`;
             const [y, m, d] = fechaIso.split('-');
