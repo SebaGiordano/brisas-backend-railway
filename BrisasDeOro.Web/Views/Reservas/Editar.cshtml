@@ -127,15 +127,15 @@
 
             <div id="seccion-desayuno-parcial" class="d-none border rounded p-3 mb-3" style="background-color:#fdf6e3; border-color:#f0dca0 !important;">
                 <div class="fw-bold mb-2"><i class="bi bi-cup-hot me-1"></i>Desayuno parcial</div>
-                <div class="small text-muted mb-2">Tildá los días en que desayunan.</div>
+                <div class="small text-muted mb-2">Marcá los días en que desayunan.</div>
                 <div id="calendario-desayuno-dias" class="d-flex flex-wrap gap-2 grilla-dias-aire"></div>
                 <div class="mt-3 d-flex flex-wrap align-items-center gap-2" id="desayuno-monto-bloque">
                     <label for="DesayunoMontoDia" class="mb-0 fw-semibold">Desayuno por día</label>
-                    <div class="input-group" style="width:180px;">
+                    <div class="input-group" style="width:160px;">
                         <span class="input-group-text">$</span>
                         <input type="number" step="1" min="0" class="form-control" id="DesayunoMontoDia" placeholder="0" />
                     </div>
-                    <span class="text-muted d-none d-md-inline" id="desayuno-personas-txt">0 personas</span>
+                    <span class="text-muted d-none d-md-inline" id="desayuno-personas-txt">(0 personas)</span>
                     <span class="text-muted d-md-none" id="desayuno-personas-txt-mobile">(0 pers.)</span>
                 </div>
                 <div class="form-text d-none" id="desayuno-sin-tarifa-aviso">Sin tarifa de desayuno configurada — ingresá el monto manualmente.</div>
@@ -593,14 +593,26 @@
     .btn-check:checked + .opcion-desayuno {
         border-color: #0d6efd; background-color: #e7f1ff; color: #0d6efd; font-weight: 600;
     }
-    .btn-check:checked + .opcion-desayuno::after { content: "\F26E"; font-family: "bootstrap-icons"; margin-left: .4rem; }
     .chip-dia-desayuno {
         border: 1px solid #e0b84c; background: #fff; color: #5c4400; border-radius: .4rem; font-weight: 500;
         white-space: nowrap; width: auto;
     }
-    .chip-dia-desayuno:hover { background: #fff8e1; }
     .btn-check:checked + .chip-dia-desayuno {
         border-color: #d39e00; background-color: #ffc107; color: #212529; font-weight: 700;
+    }
+    @@media (min-width: 768px) {
+        /* Más espacio entre el ícono y el texto de los 3 botones de desayuno (desktop) */
+        #selector-desayuno .opcion-desayuno i { margin-right: .5rem !important; }
+        /* Chips de desayuno más anchos en escritorio, texto centrado */
+        .chip-dia-desayuno {
+            display: flex; align-items: center; justify-content: center;
+            min-width: 110px; padding: .45rem 1rem;
+        }
+    }
+    @@media (hover: hover) and (min-width: 768px) {
+        /* Hover del chip NO seleccionado: ámbar suave, bien distinguible del fondo del recuadro
+           y más claro que el amarillo sólido del seleccionado */
+        .btn-check:not(:checked) + .chip-dia-desayuno:hover { background-color: #fbe3a6; }
     }
     /* En táctiles el :hover queda "pegado" tras tocar y el label se ve azul
        aunque el checkbox ya esté desmarcado. Se anula el hover en esos casos
@@ -653,15 +665,14 @@
             white-space: nowrap !important; line-height: 1.2 !important;
             font-size: .9rem !important; padding: .25rem .3rem !important;
         }
-        /* Selector "¿Incluye desayuno?": los tres botones en un solo renglón, textos cortos,
-           sin el ✓ (el fondo celeste y el borde ya marcan la selección). */
+        /* Selector "¿Incluye desayuno?": los tres botones en un solo renglón, textos cortos
+           (el fondo celeste y el borde ya marcan la selección, sin ✓). */
         #selector-desayuno { flex-wrap: nowrap !important; gap: .4rem !important; }
         #selector-desayuno .opcion-desayuno {
             flex: 1 1 0 !important; min-width: 0 !important;
             display: flex !important; align-items: center !important; justify-content: center !important;
             padding-left: .3rem !important; padding-right: .3rem !important; white-space: nowrap !important;
         }
-        #selector-desayuno .btn-check:checked + .opcion-desayuno::after { content: none !important; }
         /* En grupal se oculta "Parcial" (clase d-none agregada por JS): que siga oculto pese al
            display:flex !important de arriba, para que "Sí"/"No" se repartan 50/50. */
         #selector-desayuno .opcion-desayuno.d-none { display: none !important; }
@@ -1124,7 +1135,7 @@
 
         cont.innerHTML = '';
         if (mananas.length === 0) {
-            cont.innerHTML = '<p class="text-muted small mb-0">Seleccioná las fechas de ingreso y egreso primero.</p>';
+            cont.innerHTML = '<p class="text-muted small mb-0" style="grid-column:1 / -1;">Seleccioná las fechas de ingreso y egreso primero.</p>';
             actualizarResumenDesayuno();
             actualizarTotalFinalUI();
             return;
@@ -1940,7 +1951,7 @@
         if (parseInt(this.value) < 1 && this.value !== '') this.value = 1;
         actualizarPrecioState();
         const nPersonasDesayuno = parseInt(this.value) || 0;
-        gid('desayuno-personas-txt').textContent = `${nPersonasDesayuno} persona${nPersonasDesayuno !== 1 ? 's' : ''}`;
+        gid('desayuno-personas-txt').textContent = `(${nPersonasDesayuno} persona${nPersonasDesayuno !== 1 ? 's' : ''})`;
         gid('desayuno-personas-txt-mobile').textContent = `(${nPersonasDesayuno} pers.)`;
         clearTimeout(debouncePersonas);
         debouncePersonas = setTimeout(() => {
@@ -2088,7 +2099,7 @@
         gid('label-desayuno-opcion-parcial').classList.toggle('d-none', esGrupal);
         gid('precio-sin-desayuno-tag').classList.toggle('d-none', opcionDesayunoInicial !== 'parcial');
         const nPersonasInit = parseInt(gid('CantidadHuespedes').value) || 0;
-        gid('desayuno-personas-txt').textContent = `${nPersonasInit} persona${nPersonasInit !== 1 ? 's' : ''}`;
+        gid('desayuno-personas-txt').textContent = `(${nPersonasInit} persona${nPersonasInit !== 1 ? 's' : ''})`;
         gid('desayuno-personas-txt-mobile').textContent = `(${nPersonasInit} pers.)`;
 
         if (opcionDesayunoInicial === 'parcial') {
